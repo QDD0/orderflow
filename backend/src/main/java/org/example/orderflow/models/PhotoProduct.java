@@ -1,5 +1,6 @@
 package org.example.orderflow.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -12,10 +13,11 @@ public class PhotoProduct {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idPhoto;
 
+    @JsonIgnore
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_product", nullable = false)
-    private Product idProduct;
+    private Product product;
 
     @Column(name = "photo_key")
     private String photoKey;
