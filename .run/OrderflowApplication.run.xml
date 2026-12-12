@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="OrderflowApplication" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="org.example.orderflow.OrderflowApplication" />
+    <module name="orderflow" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/backend" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
