@@ -30,6 +30,21 @@ public class ProductServices {
         return optionalProduct.orElse(null);
     }
 
+    public Product update(Integer id, Product updatedProduct) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("not found"));
+
+        product.setNameProduct(updatedProduct.getNameProduct());
+        product.setDescription(updatedProduct.getDescription());
+        product.setPrice(updatedProduct.getPrice());
+        product.setSku(updatedProduct.getSku());
+        product.setCharacteristic(updatedProduct.getCharacteristic());
+        product.setCountProduct(updatedProduct.getCountProduct());
+        product.setCountReserved(updatedProduct.getCountReserved());
+
+        return productRepository.save(product);
+    }
+
     public void deleteProduct(int id) {
         productRepository.deleteById(id);
     }
