@@ -1,6 +1,7 @@
 package org.example.orderflow.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -25,14 +26,14 @@ public class Product {
     @Column(name = "name_product")
     private String nameProduct;
 
-    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "id_brand")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Brand brand;
 
-    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "id_category")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Category category;
 
     @Column(name = "description")
@@ -42,7 +43,7 @@ public class Product {
     @Column(columnDefinition = "jsonb", name = "characteristic")
     private Map<String, Object> characteristic;
 
-    @Column(name = "sku")
+    @Column(name = "sku", unique = true, length = 50)
     private String sku;
 
     @NotNull
@@ -52,28 +53,38 @@ public class Product {
     @NotNull
     @ColumnDefault("0")
     @Column(name = "count_product", nullable = false)
-    private Integer countProduct;
+    private Integer countProduct = 0;
 
     @NotNull
     @ColumnDefault("0")
     @Column(name = "count_reserved", nullable = false)
-    private Integer countReserved;
+    private Integer countReserved = 0;
 
     @NotNull
     @ColumnDefault("true")
     @Column(name = "is_active", nullable = false)
-    private Boolean isActive;
+    private Boolean isActive = true;
 
     @NotNull
-    @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
     @NotNull
-    @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
     private List<PhotoProduct> photos = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        OffsetDateTime now = OffsetDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = OffsetDateTime.now();
+    }
 }
