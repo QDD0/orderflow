@@ -1,98 +1,9 @@
-<!--<script setup>-->
-<!--import { ref, onMounted } from 'vue'-->
-
-<!--const URL = 'http://localhost:8080/create'-->
-<!--const items = ref([])-->
-<!--const modal = ref(null)-->
-
-<!--async function loadProducts() {-->
-<!--  try {-->
-<!--    const response = await fetch(URL)-->
-<!--    if (!response.ok) throw new Error(response.status)-->
-<!--    items.value = await response.json()-->
-<!--  } catch (err) {-->
-<!--    console.error(err)-->
-<!--  }-->
-<!--}-->
-
-<!--const nameBrand = ref('')-->
-<!--const nameCategory = ref('')-->
-<!--const descriptionCategory = ref('')-->
-<!--const nameProduct = ref('')-->
-<!--const description = ref('')-->
-<!--const characteristic = ref('')-->
-<!--const sku = ref('')-->
-<!--const price = ref(0)-->
-<!--const countProduct = ref(0)-->
-<!--const countReserved = ref(0)-->
-
-<!--function openModal() {-->
-<!--  modal.value?.showModal()-->
-<!--}-->
-
-<!--onMounted(loadProducts)-->
-<!--</script>-->
-
-<!--<template>-->
-<!--  <h1>Управление</h1>-->
-<!--  <input type="search" /><br /><br />-->
-
-<!--  <button @click="openModal">добавить</button>-->
-
-<!--  <dialog ref="modal" class="modal-window">-->
-<!--    <form action="/create" method="post">-->
-<!--      <h3>Создание товара</h3>-->
-<!--      <input type="file" multiple /><br />-->
-
-<!--      <select v-for="item in items" :key="item.idBrand">-->
-<!--        <option>{{ item.nameBrand }}</option>-->
-<!--      </select>-->
-<!--      <label>Если нет, то создание нового бренда</label>-->
-<!--      <input type="text" placeholder="Название бренда" v-model="nameBrand" /><br />-->
-
-<!--      <select v-for="item in items" :key="item.idCategory">-->
-<!--        <option>{{ item.nameCategory }}</option>-->
-<!--      </select>-->
-<!--      <label>Если нет, то создание новой категории</label>-->
-<!--      <input type="text" placeholder="Название категории" v-model="nameCategory" /><br />-->
-
-<!--      <select v-for="item in items" :key="item.idCategory">-->
-<!--        <option>{{ item.descriptionCategory }}</option>-->
-<!--      </select>-->
-<!--      <label>Если нет, то создание нового описания категории</label>-->
-<!--      <input type="text" placeholder="Описание категории" v-model="descriptionCategory" /><br />-->
-
-<!--      <input type="text" placeholder="Название товара" v-model="nameProduct" /><br />-->
-<!--      <input type="text" placeholder="Описание товара" v-model="description" /><br />-->
-<!--      <input type="text" placeholder="Характеристики" v-model="characteristic" /><br />-->
-<!--      <input type="text" placeholder="Артикул товара" v-model="sku" /><br />-->
-<!--      <input type="number" placeholder="Цена" v-model="price" /><br />-->
-<!--      <input type="number" placeholder="Количество товаров" v-model="countProduct" /><br />-->
-<!--      <input type="number" placeholder="Количество в резерве" v-model="countReserved" /><br />-->
-<!--      <router-link to="/create"><button type="submit">Добавить</button></router-link>-->
-<!--      <br />-->
-<!--      <form method="dialog">-->
-<!--        <button>Закрыть</button>-->
-<!--      </form>-->
-<!--    </form>-->
-<!--  </dialog>-->
-
-<!--  <ul>-->
-<!--    <li v-for="item in items" :key="item.idProduct">{{ item.nameProduct }}</li>-->
-<!--  </ul>-->
-<!--</template>-->
-
-<!--<style scoped>-->
-<!--.modal-window {-->
-<!--  border-radius: 20px;-->
-<!--  border: none;-->
-<!--}-->
-<!--</style>-->
-
 <script setup>
 import { ref, onMounted } from 'vue'
 
 const API_URL = 'http://localhost:8080'
+const loading = ref(true)
+const error = ref('')
 
 const products = ref([])
 const brands = ref([])
@@ -135,8 +46,10 @@ async function loadBrands() {
     if (!response.ok) throw new Error(response.status)
 
     brands.value = await response.json()
-  } catch (err) {
-    console.error('Ошибка загрузки брендов:', err)
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Не удалось загрузить товары'
+  } finally {
+    loading.value = false
   }
 }
 
@@ -294,12 +207,6 @@ onMounted(() => {
       <button type="button" @click="closeModal">Закрыть</button>
     </form>
   </dialog>
-
-  <ul>
-    <li v-for="product in products" :key="product.idProduct">
-      {{ product.nameProduct }}
-    </li>
-  </ul>
 </template>
 
 <style scoped>
