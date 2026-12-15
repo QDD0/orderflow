@@ -1,5 +1,6 @@
 package org.example.orderflow.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -22,11 +23,14 @@ public class Category {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_category_id")
+    @JsonIgnore
     private Category parentCategory;
 
     @OneToMany(mappedBy = "parentCategory")
+    @JsonIgnore
     private List<Category> subCategories = new ArrayList<>();
 
     @OneToMany(mappedBy = "category")
+    @JsonIgnore
     private List<Product> productList = new ArrayList<>();
 }

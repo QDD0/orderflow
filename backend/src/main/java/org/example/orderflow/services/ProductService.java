@@ -9,11 +9,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class ProductServices {
+public class ProductService {
     private ProductRepository productRepository;
 
     @Autowired
-    public ProductServices(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
 

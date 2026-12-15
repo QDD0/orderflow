@@ -1,7 +1,7 @@
 package org.example.orderflow.controllers;
 
 import org.example.orderflow.models.Product;
-import org.example.orderflow.services.ProductServices;
+import org.example.orderflow.services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,10 +12,10 @@ import java.util.List;
 @RestController
 @RequestMapping("")
 public class MainPage {
-    private ProductServices productServices;
+    private ProductService productServices;
 
     @Autowired
-    public MainPage(ProductServices productServices) {
+    public MainPage(ProductService productServices) {
         this.productServices = productServices;
     }
 

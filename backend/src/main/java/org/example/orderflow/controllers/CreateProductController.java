@@ -2,7 +2,7 @@ package org.example.orderflow.controllers;
 
 import org.example.orderflow.models.Product;
 import org.example.orderflow.repositories.ProductRepository;
-import org.example.orderflow.services.ProductServices;
+import org.example.orderflow.services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,11 +13,11 @@ import java.util.List;
 @RestController
 @RequestMapping("create")
 public class CreateProductController {
-    private ProductServices productServices;
+    private ProductService productServices;
     private ProductRepository productRepository;
 
     @Autowired
-    public CreateProductController(ProductServices productServices, ProductRepository productRepository) {
+    public CreateProductController(ProductService productServices, ProductRepository productRepository) {
         this.productServices = productServices;
         this.productRepository = productRepository;
     }
