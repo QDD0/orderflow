@@ -28,6 +28,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+      B2_ACCESS_KEY_ID: ${B2_ACCESS_KEY_ID:?Set B2_ACCESS_KEY_ID in .env}
+      B2_APPLICATION_KEY: ${B2_APPLICATION_KEY:?Set B2_APPLICATION_KEY in .env}
     depends_on:
       postgres:
         condition: service_healthy
