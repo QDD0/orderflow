@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const API_URL = 'http://localhost:8080/'
+const API_URL = 'http://localhost:8080'
 const items = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -37,6 +37,10 @@ function nextSlide() {
 
   slideIndex = (slideIndex + 1) % slides.length
   track.style.transform = `translateX(-${slideIndex * 100}%)`
+}
+
+function photoUrl(fileKey) {
+  return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
 }
 
 onMounted(() => {
@@ -237,14 +241,24 @@ onBeforeUnmount(() => {
     <section v-else class="products">
       <article v-for="item in items" :key="item.idProduct" class="product-card">
         <div class="product-image">
-          <img v-if="item.photos.length" :src="item.photos[0].photoKey" :alt="item.name" />
+          <img
+            v-if="item.photos?.length && item.photos[0].photoKey"
+            :src="photoUrl(item.photos[0].photoKey)"
+            :alt="item.nameProduct"
+          />
         </div>
 
         <div class="product-info">
           <h2>{{ item.nameProduct }}</h2>
 
           <p class="description">
-            {{ item.description || 'Описание отсутствует' }}
+            {{
+              item.description
+                ? item.description.length > 100
+                  ? item.description.slice(0, 60) + '…'
+                  : item.description
+                : 'Описание отсутствует'
+            }}
           </p>
 
           <p class="price">{{ item.price.toLocaleString('ru-RU') }} ₽</p>

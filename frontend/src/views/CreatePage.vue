@@ -5,6 +5,9 @@ const API_URL = 'http://localhost:8080'
 const loading = ref(true)
 const error = ref('')
 
+const selectedPhotos = ref([])
+const photoPreviews = ref([])
+
 const products = ref([])
 const brands = ref([])
 const categories = ref([])
@@ -75,12 +78,36 @@ function closeModal() {
   modal.value?.close()
 }
 
+function handlePhotos(event) {
+  selectedPhotos.value = Array.from(event.target.files)
+  photoPreviews.value.forEach((url) => URL.revokeObjectURL(url))
+  photoPreviews.value = selectedPhotos.value.map((file) => URL.createObjectURL(file))
+}
+
+async function uploadPhoto(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const response = await fetch('http://localhost:8080/files/upload', {
+    method: 'POST',
+    body: formData,
+  })
+
+  if (!response.ok) {
+    throw new Error('Не удалось загрузить фотографию')
+  }
+
+  const data = await response.json()
+  return data.fileKey
+}
+
 async function createProduct() {
   errorMessage.value = ''
   successMessage.value = ''
 
   try {
     const parsedCharacteristic = JSON.parse(characteristic.value)
+    const photoKeys = await Promise.all(selectedPhotos.value.map((file) => uploadPhoto(file)))
 
     const product = {
       nameProduct: nameProduct.value,
@@ -99,6 +126,8 @@ async function createProduct() {
       category: {
         idCategory: Number(selectedCategory.value),
       },
+
+      photos: photoKeys,
     }
 
     const response = await fetch(`${API_URL}/create`, {
@@ -110,7 +139,8 @@ async function createProduct() {
     })
 
     if (!response.ok) {
-      throw new Error(`Ошибка создания товара: ${response.status}`)
+      const errorText = await response.text()
+      console.error('Ошибка backend:', errorText)
     }
 
     const savedProduct = await response.json()
@@ -128,9 +158,13 @@ async function createProduct() {
     countReserved.value = 0
     selectedBrand.value = ''
     selectedCategory.value = ''
+
+    selectedPhotos.value = []
+
+    photoPreviews.value.forEach((url) => URL.revokeObjectURL(url))
+    photoPreviews.value = []
   } catch (err) {
     errorMessage.value = err instanceof SyntaxError ? 'Неверный JSON характеристик' : err.message
-
     console.error(err)
   }
 }
@@ -152,6 +186,16 @@ onMounted(() => {
   <dialog ref="modal" class="modal-window">
     <form @submit.prevent="createProduct">
       <h3>Создание товара</h3>
+      <input type="file" accept="image/*" multiple @change="handlePhotos" />
+
+      <div class="photo-preview">
+        <img
+          v-for="(photo, index) in photoPreviews"
+          :key="index"
+          :src="photo"
+          alt="Предпросмотр фотографии"
+        />
+      </div>
 
       <label>Бренд</label>
       <select v-model="selectedBrand" required>
@@ -232,5 +276,18 @@ onMounted(() => {
 
 .modal-window textarea {
   min-height: 70px;
+}
+
+.photo-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photo-preview img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
 }
 </style>

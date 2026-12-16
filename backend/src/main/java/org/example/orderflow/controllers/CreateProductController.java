@@ -1,8 +1,10 @@
 package org.example.orderflow.controllers;
 
+import org.example.orderflow.dto.CreateProductRequest;
 import org.example.orderflow.models.Product;
 import org.example.orderflow.repositories.ProductRepository;
 import org.example.orderflow.services.ProductService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,8 +15,8 @@ import java.util.List;
 @RestController
 @RequestMapping("create")
 public class CreateProductController {
-    private ProductService productServices;
-    private ProductRepository productRepository;
+    private final ProductService productServices;
+    private final ProductRepository productRepository;
 
     @Autowired
     public CreateProductController(ProductService productServices, ProductRepository productRepository) {
@@ -27,9 +29,9 @@ public class CreateProductController {
         return productServices.findAll();
     }
 
-    @PostMapping()
-    public ResponseEntity<?> createProduct(@RequestBody Product product) {
-        Product savedProduct = productServices.save(product);
+    @PostMapping
+    public ResponseEntity<?> createProduct(@RequestBody CreateProductRequest request) {
+        Product savedProduct = productServices.saveWithPhotos(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
     }
 

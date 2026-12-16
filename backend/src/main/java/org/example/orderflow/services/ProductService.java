@@ -1,16 +1,20 @@
 package org.example.orderflow.services;
 
+import org.example.orderflow.dto.CreateProductRequest;
 import org.example.orderflow.models.Product;
+import org.example.orderflow.models.PhotoProduct;
 import org.example.orderflow.repositories.ProductRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class ProductService {
-    private ProductRepository productRepository;
+    private final ProductRepository productRepository;
 
     @Autowired
     public ProductService(ProductRepository productRepository) {
@@ -25,14 +29,44 @@ public class ProductService {
         return productRepository.save(product);
     }
 
+    @Transactional
+    public Product saveWithPhotos(CreateProductRequest request) {
+        Product product = new Product();
+
+        product.setNameProduct(request.getNameProduct());
+        product.setBrand(request.getBrand());
+        product.setCategory(request.getCategory());
+        product.setDescription(request.getDescription());
+        product.setCharacteristic(request.getCharacteristic());
+        product.setSku(request.getSku());
+        product.setPrice(request.getPrice());
+        product.setCountProduct(request.getCountProduct());
+        product.setCountReserved(request.getCountReserved());
+        product.setIsActive(request.getIsActive() != null ? request.getIsActive() : true);
+
+        if (request.getPhotos() != null) {
+            int order = 1;
+
+            for (String photoKey : request.getPhotos()) {
+                PhotoProduct photo = new PhotoProduct();
+
+                photo.setPhotoKey(photoKey);
+                photo.setPhotoOrder(order++);
+                photo.setProduct(product);
+
+                product.getPhotos().add(photo);
+            }
+        }
+        return productRepository.save(product);
+    }
+
     public Product findById(int id) {
         Optional<Product> optionalProduct = productRepository.findById(id);
         return optionalProduct.orElse(null);
     }
 
     public Product update(Integer id, Product updatedProduct) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("not found"));
+        Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("not found"));
 
         product.setNameProduct(updatedProduct.getNameProduct());
         product.setDescription(updatedProduct.getDescription());
@@ -43,9 +77,5 @@ public class ProductService {
         product.setCountReserved(updatedProduct.getCountReserved());
 
         return productRepository.save(product);
-    }
-
-    public void deleteProduct(int id) {
-        productRepository.deleteById(id);
     }
 }
