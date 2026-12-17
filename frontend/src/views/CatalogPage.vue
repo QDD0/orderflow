@@ -145,7 +145,7 @@ onMounted(async () => {
         <router-link
           v-for="item in products"
           :key="item.idProduct"
-          :to="`/items/${item.idProduct}`"
+          :to="`catalog/product/${item.idProduct}`"
           class="item-link"
         >
           <article class="item-card">

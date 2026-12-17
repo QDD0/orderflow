@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const API_URL = 'http://localhost:8080'
 const items = ref([])
+const failedPhotoKeys = ref(new Set())
 const loading = ref(true)
 const error = ref('')
 const sliderTrack = ref(null)
@@ -21,6 +22,7 @@ async function loadProducts() {
     }
 
     items.value = await response.json()
+    failedPhotoKeys.value = new Set()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Не удалось загрузить товары'
   } finally {
@@ -30,6 +32,10 @@ async function loadProducts() {
 
 function photoUrl(fileKey) {
   return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
+}
+
+function markPhotoUnavailable(fileKey) {
+  failedPhotoKeys.value = new Set(failedPhotoKeys.value).add(fileKey)
 }
 
 function nextSlide() {
@@ -243,16 +249,21 @@ onBeforeUnmount(() => {
       <router-link
         v-for="item in items"
         :key="item.idProduct"
-        :to="`/product/${item.idProduct}`"
+        :to="`catalog/product/${item.idProduct}`"
         class="item-link"
       >
         <article class="item-card">
           <div class="item-image">
             <img
-              v-if="item.photos?.length && item.photos[0].photoKey"
+              v-if="
+                item.photos?.length &&
+                item.photos[0].photoKey &&
+                !failedPhotoKeys.has(item.photos[0].photoKey)
+              "
               class="item-photo"
               :src="photoUrl(item.photos[0].photoKey)"
               :alt="item.nameProduct"
+              @error="markPhotoUnavailable(item.photos[0].photoKey)"
             />
             <i v-else class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
           </div>

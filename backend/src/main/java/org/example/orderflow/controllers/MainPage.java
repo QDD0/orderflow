@@ -23,9 +23,4 @@ public class MainPage {
     public List<Product> productList() {
         return productServices.findAll();
     }
-
-    @GetMapping("/catalog")
-    public List<Product> productCatalog() {
-        return productServices.findAll();
-    }
 }
