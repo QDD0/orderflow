@@ -14,7 +14,7 @@ async function loadProducts() {
   error.value = ''
 
   try {
-    const response = await fetch(API_URL)
+    const response = await fetch(`${API_URL}/catalog`)
 
     if (!response.ok) {
       throw new Error(`Ошибка загрузки товаров: ${response.status}`)
@@ -28,6 +28,10 @@ async function loadProducts() {
   }
 }
 
+function photoUrl(fileKey) {
+  return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
+}
+
 function nextSlide() {
   const track = sliderTrack.value
   if (!track) return
@@ -37,10 +41,6 @@ function nextSlide() {
 
   slideIndex = (slideIndex + 1) % slides.length
   track.style.transform = `translateX(-${slideIndex * 100}%)`
-}
-
-function photoUrl(fileKey) {
-  return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
 }
 
 onMounted(() => {
@@ -66,7 +66,6 @@ onBeforeUnmount(() => {
       <div class="nav-left">
         <h3 class="logo">
           <router-link to="/" style="font-size: 35px">MoDel</router-link>
-          <!--          <a href="" style="font-size: 35px;">MoDel</a>-->
         </h3>
       </div>
 
@@ -238,44 +237,60 @@ onBeforeUnmount(() => {
       {{ error }}
     </p>
 
-    <section v-else class="products">
-      <article v-for="item in items" :key="item.idProduct" class="product-card">
-        <div class="product-image">
-          <img
-            v-if="item.photos?.length && item.photos[0].photoKey"
-            :src="photoUrl(item.photos[0].photoKey)"
-            :alt="item.nameProduct"
-          />
-        </div>
+    <p v-else-if="items.length === 0" class="message">Товаров пока нет</p>
 
-        <div class="product-info">
-          <h2>{{ item.nameProduct }}</h2>
+    <div v-else class="catalog-grid">
+      <router-link
+        v-for="item in items"
+        :key="item.idProduct"
+        :to="`/product/${item.idProduct}`"
+        class="item-link"
+      >
+        <article class="item-card">
+          <div class="item-image">
+            <img
+              v-if="item.photos?.length && item.photos[0].photoKey"
+              class="item-photo"
+              :src="photoUrl(item.photos[0].photoKey)"
+              :alt="item.nameProduct"
+            />
+            <i v-else class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+          </div>
 
-          <p class="description">
-            {{
-              item.description
-                ? item.description.length > 100
-                  ? item.description.slice(0, 60) + '…'
-                  : item.description
-                : 'Описание отсутствует'
-            }}
-          </p>
+          <div class="item-body">
+            <h2 class="item-title">{{ item.nameProduct }}</h2>
 
-          <p class="price">{{ item.price.toLocaleString('ru-RU') }} ₽</p>
+            <p class="item-description">
+              {{ item.description || 'Описание отсутствует' }}
+            </p>
 
-          <p class="stock">
-            {{ item.countProduct > 0 ? `В наличии: ${item.countProduct} шт.` : 'Нет в наличии' }}
-          </p>
+            <div class="item-meta">
+              <p class="item-price">{{ item.price.toLocaleString('ru-RU') }} ₽</p>
 
-          <button class="buy-button" :disabled="item.countProduct === 0">
-            {{ item.countProduct > 0 ? 'В корзину' : 'Нет в наличии' }}
-          </button>
-        </div>
-      </article>
+              <p class="item-stock" :class="{ out: item.countProduct === 0 }">
+                {{
+                  item.countProduct > 0 ? `В наличии: ${item.countProduct} шт.` : 'Нет в наличии'
+                }}
+              </p>
+            </div>
 
-      <p v-if="items.length === 0" class="message">Товаров пока нет</p>
-    </section>
+            <button class="buy-button" :disabled="item.countProduct === 0" type="button">
+              {{ item.countProduct > 0 ? 'В корзину' : 'Нет в наличии' }}
+            </button>
+          </div>
+        </article>
+      </router-link>
+    </div>
   </main>
 </template>
 
 <style scoped src="../css/style.css"></style>
+
+<style scoped>
+.item-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  object-fit: contain;
+}
+</style>
