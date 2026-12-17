@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 
-const API_URL = 'http://localhost:8080'
+const API_URL = '/api'
 const loading = ref(true)
 const error = ref('')
 
@@ -88,7 +88,7 @@ async function uploadPhoto(file) {
   const formData = new FormData()
   formData.append('file', file)
 
-  const response = await fetch('http://localhost:8080/files/upload', {
+  const response = await fetch(`${API_URL}/files/upload`, {
     method: 'POST',
     body: formData,
   })

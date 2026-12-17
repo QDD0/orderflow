@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 
-const API_URL = 'http://localhost:8080'
+const API_URL = '/api'
 
 const products = ref([])
 const loading = ref(true)

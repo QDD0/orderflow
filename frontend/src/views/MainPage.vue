@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const API_URL = 'http://localhost:8080'
+const API_URL = '/api'
 const items = ref([])
 const failedPhotoKeys = ref(new Set())
 const loading = ref(true)
