@@ -401,6 +401,7 @@ a i {
   height: 190px;
   border-radius: 16px;
   background: white;
+  border: 1px solid #e5e7eb;
   color: #b7b7b7;
   font-size: 2.8rem;
 }

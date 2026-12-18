@@ -1,11 +1,38 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const API_URL = '/api'
 
 const product = ref(null)
 const route = useRoute()
+const activePhoto = ref(null)
+
+const productPhotos = computed(() => product.value?.photos?.filter((p) => p.photoKey) ?? [])
+
+const mainPhoto = computed(() => activePhoto.value ?? productPhotos.value[0] ?? null)
+
+watch(
+  product,
+  (loaded) => {
+    activePhoto.value = loaded?.photos?.find((p) => p.photoKey) ?? null
+  },
+  { immediate: true },
+)
+
+function selectPhoto(photo) {
+  activePhoto.value = photo
+}
+
+const isFavorite = ref(false)
+
+function addToCart() {
+  console.log('Добавление в корзину:', product.value.idProduct)
+}
+
+function toggleFavorite() {
+  isFavorite.value = !isFavorite.value
+}
 
 function photoUrl(fileKey) {
   return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
@@ -30,28 +57,458 @@ onMounted(loadProduct)
 </script>
 
 <template>
-  <div v-if="product">
-    <div class="product-gallery">
-      <template v-for="photo in product.photos" :key="photo.idPhoto">
-        <img
-          v-if="photo.photoKey"
-          :src="photoUrl(photo.photoKey)"
-          :alt="product.nameProduct"
-          class="product-photo"
-        />
-      </template>
-    </div>
-    <h1>{{ product.nameProduct }}</h1>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
 
-    <p>{{ product.description }}</p>
-    <p>Цена: {{ product.price }}</p>
-    <p>Характеристики: {{ product.characteristic }}</p>
-    <p>Артикул: {{ product.sku }}</p>
-    <p>Количество: {{ product.countProduct }}</p>
-    <p>В резерве: {{ product.countReserved }}</p>
+  <header>
+    <nav class="nav-bar">
+      <div class="nav-left">
+        <h3 class="logo">
+          <router-link to="/" style="font-size: 35px">MoDel</router-link>
+        </h3>
+      </div>
+
+      <div class="nav-center">
+        <div class="catalog-menu">
+          <router-link to="/catalog" href="#" class="catalog">
+            <img
+              src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAZCAYAAADE6YVjAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAXklEQVR4nO2UMQrAMAhF3xmaKzc5c50sgS4OacShhNQHTj74DirsSAME0EEJUAOuoTeOlyEKcAVcQ59ghgbcDCFDkGf1vCtcnK6hOg7sDLjf0/Kt/PNONEMG5FtZmBsi6Ig1lLiwgQAAAABJRU5ErkJggg=="
+              alt="Иконка каталога"
+            />
+            Каталог
+          </router-link>
+          <div class="catalog-dropdown" id="catalog-menu">
+            <section class="catalog-column">
+              <h2>Электроника</h2>
+              <a href="#">Смартфоны и гаджеты</a>
+              <a href="#">Компьютеры и ноутбуки</a>
+              <a href="#">Телевизоры и аудио</a>
+              <a href="#">Фото и видеотехника</a>
+            </section>
+            <section class="catalog-column">
+              <h2>Техника для дома</h2>
+              <a href="#">Все пылесосы</a>
+              <a href="#">Освещение и LED лампы</a>
+              <a href="#">Кондиционеры</a>
+              <a href="#">Утюги</a>
+            </section>
+            <section class="catalog-column">
+              <h2>Дом и ремонт</h2>
+              <a href="#">Мебель</a>
+              <a href="#">Товары для дома</a>
+              <a href="#">Освещение</a>
+              <a href="#">Инструменты и ремонт</a>
+            </section>
+            <section class="catalog-column">
+              <h2>Посуда</h2>
+              <a href="#">Наборы посуды</a>
+              <a href="#">Посудомойки</a>
+              <a href="#">Вытяжки</a>
+              <a href="#">Плиты и чайники</a>
+            </section>
+          </div>
+        </div>
+
+        <form action="/search" method="get" class="find-item">
+          <input type="search" placeholder="поиск" aria-label="Поиск" />
+          <button type="submit" aria-label="Найти">
+            <i class="fa-brands fa-sistrix" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+
+      <ul class="nav-right">
+        <li>
+          <router-link to="/profile" class="prof-btn" aria-label="Профиль" title="Профиль">
+            <i class="fa-regular fa-user icon-outline"></i>
+            <i class="fa-solid fa-user icon-filled"></i>
+          </router-link>
+        </li>
+        <li>
+          <a href="#" class="fav-btn" aria-label="Избранное" title="Избранное">
+            <i class="fa-regular fa-heart icon-outline"></i>
+            <i class="fa-solid fa-heart icon-filled"></i>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="cart-btn" aria-label="Корзина" title="Корзина">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+          </a>
+        </li>
+        <li>
+          <router-link to="/auth" class="login">войти</router-link>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <div v-if="product" class="product-page">
+    <button class="back-btn" @click="$router.back()"><span>←</span> Назад</button>
+
+    <div class="product-card">
+      <div class="gallery-section">
+        <div class="product-gallery">
+          <img
+            v-if="mainPhoto"
+            :src="photoUrl(mainPhoto.photoKey)"
+            :alt="product.nameProduct"
+            class="product-photo"
+          />
+
+          <div v-else class="no-photo">Нет фотографии</div>
+        </div>
+
+        <div v-if="productPhotos.length > 1" class="all-img">
+          <img
+            v-for="photo in productPhotos"
+            :key="photo.idPhoto"
+            :src="photoUrl(photo.photoKey)"
+            :alt="product.nameProduct"
+            class="thumb"
+            :class="{
+              'thumb--active': mainPhoto?.idPhoto === photo.idPhoto,
+            }"
+            @click="selectPhoto(photo)"
+          />
+        </div>
+      </div>
+
+      <div class="info">
+        <span class="product-label">Информация о товаре</span>
+
+        <h1>{{ product.nameProduct }}</h1>
+
+        <p class="description">
+          {{ product.description }}
+        </p>
+
+        <div class="price-block">
+          <span class="price-label">Цена</span>
+          <p class="price">{{ Number(product.price).toLocaleString('ru-RU') }} ₽</p>
+        </div>
+
+        <div class="actions">
+          <button class="add-to-cart-btn" @click="addToCart"><span>🛒</span> В корзину</button>
+
+          <button
+            class="favorite-btn"
+            :class="{ 'favorite-active': isFavorite }"
+            @click="toggleFavorite"
+          >
+            <span>{{ isFavorite ? '♥' : '♡' }}</span>
+            {{ isFavorite ? 'В избранном' : 'В избранное' }}
+          </button>
+        </div>
+
+        <div class="details">
+          <h3>Характеристики</h3>
+
+          <div class="detail-row">
+            <span>Артикул</span>
+            <strong>{{ product.sku }}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Количество</span>
+            <strong>{{ product.countProduct }}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>В резерве</span>
+            <strong>{{ product.countReserved }}</strong>
+          </div>
+
+          <div v-for="(value, key) in product.characteristic" :key="key" class="detail-row">
+            <span>{{ key }}</span>
+            <strong>{{ value }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <p v-else>Загрузка товара...</p>
+  <p v-else class="loading">Загрузка товара...</p>
 </template>
 
-<style scoped></style>
+<style scoped src="../css/style.css"></style>
+
+<style scoped>
+* {
+  box-sizing: border-box;
+}
+
+.product-page {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 35px 25px 60px;
+  color: #202124;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  margin-bottom: 25px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: white;
+  color: #333;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.back-btn:hover {
+  background: #f3f4f6;
+  transform: translateX(-3px);
+}
+
+.product-card {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 55px;
+  padding: 35px;
+  background: white;
+  border: 1px solid #ececec;
+  border-radius: 20px;
+  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.045);
+}
+
+.gallery-section {
+  min-width: 0;
+}
+
+.product-gallery {
+  width: 100%;
+  height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  overflow: hidden;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.product-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.35s ease;
+}
+
+.product-gallery:hover .product-photo {
+  transform: scale(1.04);
+}
+
+.no-photo {
+  color: #999;
+  font-size: 16px;
+}
+
+.all-img {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+
+.thumb {
+  width: 85px;
+  height: 85px;
+  flex-shrink: 0;
+  padding: 7px;
+  object-fit: contain;
+  background: #f8f9fb;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.thumb:hover {
+  border-color: #b8c5d6;
+}
+
+.thumb--active {
+  border-color: black;
+  background: #eff6ff;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.product-label {
+  color: black;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.info h1 {
+  margin: 14px 0;
+  font-size: 32px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.description {
+  margin: 0;
+  color: #777;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.price-block {
+  margin-top: 28px;
+  padding: 20px;
+  background: #f8f9fb;
+  border-radius: 14px;
+}
+
+.price-label {
+  color: #888;
+  font-size: 13px;
+}
+
+.price {
+  margin: 7px 0 0;
+  color: #171717;
+  font-size: 32px;
+  font-weight: 750;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.add-to-cart-btn,
+.favorite-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.add-to-cart-btn {
+  border: none;
+  background: black;
+  color: white;
+}
+
+.add-to-cart-btn:hover {
+  background: #212020;
+  box-shadow: 0 5px 15px rgb(235 37 225 / 0.2);
+  transform: translateY(-2px);
+}
+
+.favorite-btn {
+  border: 1px solid #e5e7eb;
+  background: white;
+  color: #444;
+}
+
+.favorite-btn:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.favorite-active {
+  border-color: #ef4444;
+  background: #fff1f2;
+  color: #ef4444;
+}
+
+.details {
+  margin-top: 32px;
+}
+
+.details h3 {
+  margin-bottom: 18px;
+  font-size: 19px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 14px;
+}
+
+.detail-row span {
+  color: #888;
+}
+
+.detail-row strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.loading {
+  padding: 100px 20px;
+  color: #888;
+  text-align: center;
+  font-size: 18px;
+}
+
+@media (max-width: 850px) {
+  .product-card {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 22px;
+  }
+
+  .product-gallery {
+    height: 350px;
+  }
+}
+
+@media (max-width: 500px) {
+  .product-page {
+    padding: 20px 12px;
+  }
+
+  .product-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .product-gallery {
+    height: 280px;
+  }
+
+  .info h1 {
+    font-size: 25px;
+  }
+
+  .price {
+    font-size: 27px;
+  }
+
+  .thumb {
+    width: 70px;
+    height: 70px;
+  }
+}
+</style>
