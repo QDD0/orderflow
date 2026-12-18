@@ -19,4 +19,8 @@ public class BrandService {
     public List<Brand> findAll() {
         return brandRepository.findAll();
     }
+
+    public Brand save(Brand newBrand) {
+        return brandRepository.save(newBrand);
+    }
 }

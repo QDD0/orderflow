@@ -1,6 +1,8 @@
 package org.example.orderflow.services;
 
 import org.example.orderflow.dto.CreateProductRequest;
+import org.example.orderflow.models.Brand;
+import org.example.orderflow.models.Category;
 import org.example.orderflow.models.Product;
 import org.example.orderflow.models.PhotoProduct;
 import org.example.orderflow.repositories.ProductRepository;
@@ -32,6 +34,8 @@ public class ProductService {
     @Transactional
     public Product saveWithPhotos(CreateProductRequest request) {
         Product product = new Product();
+        Category category = new Category();
+        Brand brand = new Brand();
 
         product.setNameProduct(request.getNameProduct());
         product.setBrand(request.getBrand());
@@ -43,6 +47,9 @@ public class ProductService {
         product.setCountProduct(request.getCountProduct());
         product.setCountReserved(request.getCountReserved());
         product.setIsActive(request.getIsActive() != null ? request.getIsActive() : true);
+        brand.setNameBrand(request.getBrand().getNameBrand());
+        category.setNameCategory(request.getNameProduct());
+        category.setDescriptionCategory(request.getDescription());
 
         if (request.getPhotos() != null) {
             int order = 1;

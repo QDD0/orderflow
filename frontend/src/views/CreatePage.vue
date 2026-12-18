@@ -17,6 +17,10 @@ const modal = ref(null)
 const selectedBrand = ref('')
 const selectedCategory = ref('')
 
+const newBrandName = ref('')
+const newCategoryName = ref('')
+const newCategoryDescription = ref('')
+
 const nameProduct = ref('')
 const description = ref('')
 const characteristic = ref('')
@@ -107,6 +111,13 @@ async function createProduct() {
 
   try {
     const parsedCharacteristic = JSON.parse(characteristic.value)
+
+    const brandId =
+      selectedBrand.value === 'new' ? await createBrand() : Number(selectedBrand.value)
+
+    const categoryId =
+      selectedCategory.value === 'new' ? await createCategory() : Number(selectedCategory.value)
+
     const photoKeys = await Promise.all(selectedPhotos.value.map((file) => uploadPhoto(file)))
 
     const product = {
@@ -120,13 +131,11 @@ async function createProduct() {
       isActive: true,
 
       brand: {
-        idBrand: Number(selectedBrand.value),
+        idBrand: brandId,
       },
-
       category: {
-        idCategory: Number(selectedCategory.value),
+        idCategory: categoryId,
       },
-
       photos: photoKeys,
     }
 
@@ -141,6 +150,7 @@ async function createProduct() {
     if (!response.ok) {
       const errorText = await response.text()
       console.error('Ошибка backend:', errorText)
+      throw new Error(`Не удалось создать товар: ${response.status}`)
     }
 
     const savedProduct = await response.json()
@@ -159,6 +169,13 @@ async function createProduct() {
     selectedBrand.value = ''
     selectedCategory.value = ''
 
+    newBrandName.value = ''
+    newCategoryName.value = ''
+    newCategoryDescription.value = ''
+
+    selectedBrand.value = ''
+    selectedCategory.value = ''
+
     selectedPhotos.value = []
 
     photoPreviews.value.forEach((url) => URL.revokeObjectURL(url))
@@ -167,6 +184,51 @@ async function createProduct() {
     errorMessage.value = err instanceof SyntaxError ? 'Неверный JSON характеристик' : err.message
     console.error(err)
   }
+}
+
+async function createBrand() {
+  const response = await fetch(`${API_URL}/brand`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      nameBrand: newBrandName.value.trim(),
+    }),
+  })
+
+  if (!response.ok) {
+    throw new Error('Не удалось создать бренд')
+  }
+
+  const brand = await response.json()
+
+  brands.value.push(brand)
+
+  return brand.idBrand
+}
+
+async function createCategory() {
+  const response = await fetch(`${API_URL}/category`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      nameCategory: newCategoryName.value.trim(),
+      descriptionCategory: newCategoryDescription.value.trim(),
+    }),
+  })
+
+  if (!response.ok) {
+    throw new Error('Не удалось создать категорию')
+  }
+
+  const category = await response.json()
+
+  categories.value.push(category)
+
+  return category.idCategory
 }
 
 onMounted(() => {
@@ -204,9 +266,17 @@ onMounted(() => {
         <option v-for="brand in brands" :key="brand.idBrand" :value="brand.idBrand">
           {{ brand.nameBrand }}
         </option>
+
+        <option value="new">+ Создать новый бренд</option>
       </select>
 
+      <div v-if="selectedBrand === 'new'">
+        <label>Название нового бренда</label>
+        <input type="text" v-model.trim="newBrandName" placeholder="Например, Samsung" required />
+      </div>
+
       <label>Категория</label>
+
       <select v-model="selectedCategory" required>
         <option value="" disabled>Выберите категорию</option>
 
@@ -217,7 +287,22 @@ onMounted(() => {
         >
           {{ category.nameCategory }}
         </option>
+
+        <option value="new">+ Создать новую категорию</option>
       </select>
+
+      <div v-if="selectedCategory === 'new'">
+        <label>Название новой категории</label>
+        <input
+          type="text"
+          v-model.trim="newCategoryName"
+          placeholder="Например, Смартфоны"
+          required
+        />
+
+        <label>Описание категории</label>
+        <textarea v-model.trim="newCategoryDescription" placeholder="Описание категории"></textarea>
+      </div>
 
       <label>Название товара</label>
       <input type="text" v-model.trim="nameProduct" required />
