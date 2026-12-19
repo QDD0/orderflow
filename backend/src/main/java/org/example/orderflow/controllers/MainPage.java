@@ -21,6 +21,6 @@ public class MainPage {
 
     @GetMapping
     public List<Product> productList() {
-        return productServices.findAll();
+        return productServices.findActiveProducts();
     }
 }

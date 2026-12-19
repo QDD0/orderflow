@@ -23,11 +23,12 @@ public class CatalogController {
 
     @GetMapping("")
     public List<Product> productCatalog() {
-        return productService.findAll();
+        return productService.findActiveProducts();
     }
 
     @GetMapping("/product/{id}")
-    public Product getById(@PathVariable("id") Integer id) {
-        return productService.findById(id);
+    public ResponseEntity<Product> getById(@PathVariable("id") Long id) {
+        Product product = productService.findById(id);
+        return product == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(product);
     }
 }
