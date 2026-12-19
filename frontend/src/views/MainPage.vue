@@ -285,6 +285,15 @@ onBeforeUnmount(() => {
               </p>
             </div>
 
+            <button
+              class="favorite-btn"
+              :class="{ 'favorite-active': isFavorite }"
+              @click="toggleFavorite"
+            >
+              <span>{{ isFavorite ? '♥' : '♡' }}</span>
+              {{ isFavorite ? 'В избранном' : 'В избранное' }}
+            </button>
+
             <button class="buy-button" :disabled="item.countProduct === 0" type="button">
               {{ item.countProduct > 0 ? 'В корзину' : 'Нет в наличии' }}
             </button>

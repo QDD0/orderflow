@@ -462,28 +462,79 @@ a i {
 
 .buy-button {
   width: 100%;
-  margin-top: 4px;
+  height: 50px;
   border: none;
-  border-radius: 12px;
-  background: #111;
+  outline: none;
   color: #fff;
-  padding: 12px 16px;
-  font-size: 0.96rem;
-  font-weight: 700;
+  background: #111;
   cursor: pointer;
-  transition: background 0.2s ease,
-  transform 0.2s ease;
+  position: relative;
+  z-index: 0;
+  border-radius: 10px;
 }
 
-.buy-button:hover:not(:disabled) {
-  background: #2d2d2d;
-  transform: translateY(-1px);
+.buy-button:before {
+  content: "";
+  background: linear-gradient(
+    45deg,
+    #ff0000,
+    #ff7300,
+    #fffb00,
+    #48ff00,
+    #00ffd5,
+    #002bff,
+    #7a00ff,
+    #ff00c8,
+    #ff0000
+  );
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  background-size: 400%;
+  z-index: -1;
+  filter: blur(5px);
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  animation: glowing 20s linear infinite;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  border-radius: 10px;
 }
 
-.buy-button:disabled {
-  background: #d7d7d7;
-  color: #666;
-  cursor: not-allowed;
+.buy-button:active {
+  color: white;
+}
+
+.buy-button:active:after {
+  background: rgb(32, 32, 32);
+}
+
+.buy-button:hover:before {
+  opacity: 1;
+}
+
+.buy-button:after {
+  z-index: -1;
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #111;
+  left: 0;
+  top: 0;
+  border-radius: 10px;
+}
+
+@keyframes glowing {
+  0% {
+    background-position: 0 0;
+  }
+  50% {
+    background-position: 400% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
 }
 
 .promo-video-wrap {
