@@ -1,8 +1,10 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { addToBasket, basketQuantity, isFavorite, toggleFavorite } from '@/stores/shop'
 
-const API_URL = 'http://localhost:8080'
+const API_URL = '/api'
 const items = ref([])
+const failedPhotoKeys = ref(new Set())
 const loading = ref(true)
 const error = ref('')
 const sliderTrack = ref(null)
@@ -14,18 +16,31 @@ async function loadProducts() {
   error.value = ''
 
   try {
-    const response = await fetch(API_URL)
+    const response = await fetch(`${API_URL}/catalog`)
 
     if (!response.ok) {
       throw new Error(`Ошибка загрузки товаров: ${response.status}`)
     }
 
     items.value = await response.json()
+    failedPhotoKeys.value = new Set()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Не удалось загрузить товары'
   } finally {
     loading.value = false
   }
+}
+
+function photoUrl(fileKey) {
+  return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
+}
+
+function markPhotoUnavailable(fileKey) {
+  failedPhotoKeys.value = new Set(failedPhotoKeys.value).add(fileKey)
+}
+
+function addProductToBasket(item) {
+  addToBasket(item)
 }
 
 function nextSlide() {
@@ -37,10 +52,6 @@ function nextSlide() {
 
   slideIndex = (slideIndex + 1) % slides.length
   track.style.transform = `translateX(-${slideIndex * 100}%)`
-}
-
-function photoUrl(fileKey) {
-  return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
 }
 
 onMounted(() => {
@@ -56,17 +67,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-  />
-
   <header>
     <nav class="nav-bar">
       <div class="nav-left">
         <h3 class="logo">
           <router-link to="/" style="font-size: 35px">MoDel</router-link>
-          <!--          <a href="" style="font-size: 35px;">MoDel</a>-->
         </h3>
       </div>
 
@@ -127,15 +132,15 @@ onBeforeUnmount(() => {
           </router-link>
         </li>
         <li>
-          <a href="#" class="fav-btn" aria-label="Избранное" title="Избранное">
+          <router-link to="/liked" class="fav-btn" aria-label="Избранное" title="Избранное">
             <i class="fa-regular fa-heart icon-outline"></i>
             <i class="fa-solid fa-heart icon-filled"></i>
-          </a>
+          </router-link>
         </li>
         <li>
-          <a href="#" class="cart-btn" aria-label="Корзина" title="Корзина">
+          <router-link to="/basket" class="cart-btn" aria-label="Корзина" title="Корзина">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-          </a>
+          </router-link>
         </li>
         <li>
           <router-link to="/auth" class="login">войти</router-link>
@@ -238,44 +243,156 @@ onBeforeUnmount(() => {
       {{ error }}
     </p>
 
-    <section v-else class="products">
-      <article v-for="item in items" :key="item.idProduct" class="product-card">
-        <div class="product-image">
-          <img
-            v-if="item.photos?.length && item.photos[0].photoKey"
-            :src="photoUrl(item.photos[0].photoKey)"
-            :alt="item.nameProduct"
-          />
-        </div>
+    <p v-else-if="items.length === 0" class="message">Товаров пока нет</p>
 
-        <div class="product-info">
-          <h2>{{ item.nameProduct }}</h2>
+    <div v-else class="catalog-grid">
+      <router-link
+        v-for="item in items"
+        :key="item.idProduct"
+        :to="`catalog/product/${item.idProduct}`"
+        class="item-link"
+      >
+        <article class="item-card">
+          <div class="item-image">
+            <img
+              v-if="
+                item.photos?.length &&
+                item.photos[0].photoKey &&
+                !failedPhotoKeys.has(item.photos[0].photoKey)
+              "
+              class="item-photo"
+              :src="photoUrl(item.photos[0].photoKey)"
+              :alt="item.nameProduct"
+              @error="markPhotoUnavailable(item.photos[0].photoKey)"
+            />
+            <i v-else class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+          </div>
 
-          <p class="description">
-            {{
-              item.description
-                ? item.description.length > 100
-                  ? item.description.slice(0, 60) + '…'
-                  : item.description
-                : 'Описание отсутствует'
-            }}
-          </p>
+          <div class="item-body">
+            <h2 class="item-title">{{ item.nameProduct }}</h2>
 
-          <p class="price">{{ item.price.toLocaleString('ru-RU') }} ₽</p>
+            <p class="item-description">
+              {{ item.description || 'Описание отсутствует' }}
+            </p>
 
-          <p class="stock">
-            {{ item.countProduct > 0 ? `В наличии: ${item.countProduct} шт.` : 'Нет в наличии' }}
-          </p>
+            <div class="item-meta">
+              <p class="item-price">{{ item.price.toLocaleString('ru-RU') }} ₽</p>
 
-          <button class="buy-button" :disabled="item.countProduct === 0">
-            {{ item.countProduct > 0 ? 'В корзину' : 'Нет в наличии' }}
-          </button>
-        </div>
-      </article>
+              <p class="item-stock" :class="{ out: item.countProduct === 0 }">
+                {{
+                  item.countProduct > 0 ? `В наличии: ${item.countProduct} шт.` : 'Нет в наличии'
+                }}
+              </p>
+            </div>
 
-      <p v-if="items.length === 0" class="message">Товаров пока нет</p>
-    </section>
+            <button
+              class="favorite-btn"
+              :class="{ 'favorite-active': isFavorite(item.idProduct) }"
+              @click.stop.prevent="toggleFavorite(item)"
+              type="button"
+            >
+              <span class="favorite-icon">{{ isFavorite(item.idProduct) ? '♥' : '♡' }}</span>
+              <span>{{ isFavorite(item.idProduct) ? 'В избранном' : 'В избранное' }}</span>
+            </button>
+
+            <button
+              class="buy-button"
+              :disabled="
+                item.countProduct === 0 || basketQuantity(item.idProduct) >= item.countProduct
+              "
+              type="button"
+              @click.stop.prevent="addProductToBasket(item)"
+            >
+              {{
+                item.countProduct === 0
+                  ? 'Нет в наличии'
+                  : basketQuantity(item.idProduct) >= item.countProduct
+                    ? 'Максимум в корзине'
+                    : basketQuantity(item.idProduct)
+                      ? `В корзине: ${basketQuantity(item.idProduct)}`
+                      : 'В корзину'
+              }}
+            </button>
+          </div>
+        </article>
+      </router-link>
+    </div>
   </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 footer-section">
+          <div class="footer-logo">Model</div>
+          <p class="footer-about">
+            Мы стремимся предоставлять нашим клиентам лучший сервис. Наша миссия — создавать
+            инновационные решения, которые меняют жизнь людей к лучшему.
+          </p>
+          <div class="social-links">
+            <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-6 footer-section">
+          <h5>Быстрые ссылки</h5>
+          <ul class="footer-links">
+            <li><a href="#">О нас</a></li>
+            <li><a href="#">Услуги</a></li>
+            <li><a href="#">Продукты</a></li>
+            <li><a href="#">Контакты</a></li>
+            <li><a href="#">Вакансии</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-6 footer-section">
+          <h5>Поддержка</h5>
+          <ul class="footer-links">
+            <li><a href="#">Частые вопросы</a></li>
+            <li><a href="#">Справочный центр</a></li>
+            <li><a href="#">Политика конфиденциальности</a></li>
+            <li><a href="#">Условия использования</a></li>
+            <li><a href="#">Связаться с поддержкой</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-4 footer-section">
+          <h5>Рассылка</h5>
+          <p class="footer-about">
+            Подпишитесь на нашу рассылку, чтобы получать обновления, новости и эксклюзивные
+            предложения.
+          </p>
+          <div class="footer-newsletter">
+            <input type="email" placeholder="Введите ваш email" />
+            <button class="newsletter-btn">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <ul class="footer-bottom-links">
+          <li><a href="#">Политика конфиденциальности</a></li>
+          <li><a href="#">Условия использования</a></li>
+          <li><a href="#">Политика использования cookie</a></li>
+        </ul>
+        <p>© 2026 Model. Все права защищены.</p>
+      </div>
+    </div>
+  </footer>
 </template>
 
 <style scoped src="../css/style.css"></style>
+<style scoped src="../css/foot.css"></style>
+
+<style scoped>
+.item-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  object-fit: contain;
+}
+</style>

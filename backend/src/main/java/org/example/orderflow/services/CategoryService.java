@@ -19,4 +19,8 @@ public class CategoryService {
     public List<Category> findAll() {
         return categoryRepository.findAll();
     }
+
+    public Category save(Category newCategory) {
+        return categoryRepository.save(newCategory);
+    }
 }
