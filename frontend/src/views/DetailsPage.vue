@@ -230,9 +230,75 @@ onMounted(loadProduct)
   </div>
 
   <p v-else class="loading">Загрузка товара...</p>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 footer-section">
+          <div class="footer-logo">Model</div>
+          <p class="footer-about">
+            Мы стремимся предоставлять нашим клиентам лучший сервис. Наша миссия — создавать
+            инновационные решения, которые меняют жизнь людей к лучшему.
+          </p>
+          <div class="social-links">
+            <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-6 footer-section">
+          <h5>Быстрые ссылки</h5>
+          <ul class="footer-links">
+            <li><a href="#">О нас</a></li>
+            <li><a href="#">Услуги</a></li>
+            <li><a href="#">Продукты</a></li>
+            <li><a href="#">Контакты</a></li>
+            <li><a href="#">Вакансии</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-6 footer-section">
+          <h5>Поддержка</h5>
+          <ul class="footer-links">
+            <li><a href="#">Частые вопросы</a></li>
+            <li><a href="#">Справочный центр</a></li>
+            <li><a href="#">Политика конфиденциальности</a></li>
+            <li><a href="#">Условия использования</a></li>
+            <li><a href="#">Связаться с поддержкой</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-4 footer-section">
+          <h5>Рассылка</h5>
+          <p class="footer-about">
+            Подпишитесь на нашу рассылку, чтобы получать обновления, новости и эксклюзивные
+            предложения.
+          </p>
+          <div class="footer-newsletter">
+            <input type="email" placeholder="Введите ваш email" />
+            <button class="newsletter-btn">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <ul class="footer-bottom-links">
+          <li><a href="#">Политика конфиденциальности</a></li>
+          <li><a href="#">Условия использования</a></li>
+          <li><a href="#">Политика использования cookie</a></li>
+        </ul>
+        <p>© 2026 Model. Все права защищены.</p>
+      </div>
+    </div>
+  </footer>
 </template>
 
 <style scoped src="../css/style.css"></style>
+<style scoped src="../css/foot.css"></style>
 
 <style scoped>
 * {
@@ -473,6 +539,10 @@ onMounted(loadProduct)
 }
 
 @media (max-width: 850px) {
+  .product-page {
+    padding: 28px 20px 48px;
+  }
+
   .product-card {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -481,6 +551,10 @@ onMounted(loadProduct)
 
   .product-gallery {
     height: 350px;
+  }
+
+  .info {
+    max-width: 680px;
   }
 }
 
@@ -495,7 +569,8 @@ onMounted(loadProduct)
   }
 
   .product-gallery {
-    height: 280px;
+    height: clamp(220px, 72vw, 280px);
+    padding: 14px;
   }
 
   .info h1 {
@@ -509,6 +584,20 @@ onMounted(loadProduct)
   .thumb {
     width: 70px;
     height: 70px;
+  }
+
+  .price-block {
+    margin-top: 20px;
+    padding: 16px;
+  }
+
+  .detail-row {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .detail-row strong {
+    max-width: 60%;
   }
 }
 </style>

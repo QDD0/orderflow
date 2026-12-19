@@ -179,13 +179,19 @@ onMounted(async () => {
               <button
                 class="favorite-btn"
                 :class="{ 'favorite-active': isFavorite }"
-                @click="toggleFavorite"
+                @click.stop.prevent="toggleFavorite"
+                type="button"
               >
                 <span>{{ isFavorite ? '♥' : '♡' }}</span>
                 {{ isFavorite ? 'В избранном' : 'В избранное' }}
               </button>
 
-              <button class="buy-button" :disabled="item.countProduct === 0" type="button">
+              <button
+                class="buy-button"
+                :disabled="item.countProduct === 0"
+                type="button"
+                @click.stop.prevent
+              >
                 {{ item.countProduct > 0 ? 'В корзину' : 'Нет в наличии' }}
               </button>
             </div>
@@ -194,9 +200,75 @@ onMounted(async () => {
       </div>
     </section>
   </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 footer-section">
+          <div class="footer-logo">Model</div>
+          <p class="footer-about">
+            Мы стремимся предоставлять нашим клиентам лучший сервис. Наша миссия — создавать
+            инновационные решения, которые меняют жизнь людей к лучшему.
+          </p>
+          <div class="social-links">
+            <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-6 footer-section">
+          <h5>Быстрые ссылки</h5>
+          <ul class="footer-links">
+            <li><a href="#">О нас</a></li>
+            <li><a href="#">Услуги</a></li>
+            <li><a href="#">Продукты</a></li>
+            <li><a href="#">Контакты</a></li>
+            <li><a href="#">Вакансии</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-6 footer-section">
+          <h5>Поддержка</h5>
+          <ul class="footer-links">
+            <li><a href="#">Частые вопросы</a></li>
+            <li><a href="#">Справочный центр</a></li>
+            <li><a href="#">Политика конфиденциальности</a></li>
+            <li><a href="#">Условия использования</a></li>
+            <li><a href="#">Связаться с поддержкой</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-4 footer-section">
+          <h5>Рассылка</h5>
+          <p class="footer-about">
+            Подпишитесь на нашу рассылку, чтобы получать обновления, новости и эксклюзивные
+            предложения.
+          </p>
+          <div class="footer-newsletter">
+            <input type="email" placeholder="Введите ваш email" />
+            <button class="newsletter-btn">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <ul class="footer-bottom-links">
+          <li><a href="#">Политика конфиденциальности</a></li>
+          <li><a href="#">Условия использования</a></li>
+          <li><a href="#">Политика использования cookie</a></li>
+        </ul>
+        <p>© 2026 Model. Все права защищены.</p>
+      </div>
+    </div>
+  </footer>
 </template>
 
 <style scoped src="../css/style.css"></style>
+<style scoped src="../css/foot.css"></style>
 
 <style scoped>
 .item-photo {
@@ -237,20 +309,27 @@ onMounted(async () => {
 .promo-video-wrap {
   position: relative;
   width: 100%;
+  aspect-ratio: 1440 / 500;
   margin-bottom: 32px;
   border-radius: 22px;
   overflow: hidden;
+  clip-path: inset(0 round 22px);
+  isolation: isolate;
   background: #000;
   box-shadow: 0 14px 30px rgb(17 17 17 / 8%);
   line-height: 0;
 }
 
 .promo-video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1440 / 500;
+  height: 100%;
+  border-radius: inherit;
   object-fit: cover;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .promo-overlay {
@@ -262,6 +341,7 @@ onMounted(async () => {
   align-items: flex-start;
   gap: 12px;
   padding: 0 60px;
+  border-radius: inherit;
   line-height: normal;
   color: #fff;
   background: linear-gradient(
@@ -301,5 +381,41 @@ onMounted(async () => {
 .promo-button:hover {
   background: #f0f0f0;
   transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .catalog-page {
+    margin: 20px auto 44px;
+    padding: 0 16px;
+  }
+
+  .promo-video-wrap {
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+  }
+
+  .promo-video,
+  .promo-overlay {
+    border-radius: inherit;
+  }
+
+  .promo-overlay {
+    gap: 8px;
+    padding: 0 20px;
+  }
+
+  .promo-title {
+    font-size: clamp(1.1rem, 5vw, 1.6rem);
+  }
+
+  .promo-subtitle {
+    font-size: 0.85rem;
+  }
+
+  .promo-button {
+    margin-top: 2px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
 }
 </style>

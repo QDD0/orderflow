@@ -596,7 +596,7 @@ onMounted(() => {
   background: black;
   color: #fff;
   cursor: pointer;
-  width: 400px;
+  max-width: 100%;
 }
 
 .back-page__button {
@@ -736,11 +736,15 @@ onMounted(() => {
 }
 
 .create-page__modal {
+  box-sizing: border-box;
+  max-height: 90vh;
+  max-height: 90dvh;
   border-radius: 20px;
   border: none;
   padding: 25px;
   max-width: 500px;
   width: 90%;
+  overflow-y: auto;
 }
 
 .create-page__modal form {
@@ -773,9 +777,54 @@ onMounted(() => {
 }
 
 @media (max-width: 600px) {
+  .create-page {
+    width: calc(100% - 24px);
+    margin: 20px auto;
+  }
+
   .create-page__search {
     display: block;
     margin: 0 0 12px;
+  }
+
+  .create-page__products {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .create-product-card__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .create-product-card__actions .create-page__button {
+    min-width: 0;
+    width: 100%;
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .create-page__modal {
+    width: calc(100% - 24px);
+    max-width: none;
+    padding: 20px;
+  }
+
+  .create-page__form-actions {
+    position: sticky;
+    bottom: -20px;
+    padding: 12px 0 0;
+    background: #fff;
+  }
+}
+
+@media (max-width: 380px) {
+  .create-product-card__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .create-page__form-actions {
+    flex-direction: column;
   }
 }
 </style>
