@@ -62,11 +62,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-  />
-
   <header>
     <nav class="nav-bar">
       <div class="nav-left">
@@ -132,15 +127,15 @@ onBeforeUnmount(() => {
           </router-link>
         </li>
         <li>
-          <a href="#" class="fav-btn" aria-label="Избранное" title="Избранное">
+          <router-link to="/liked" class="fav-btn" aria-label="Избранное" title="Избранное">
             <i class="fa-regular fa-heart icon-outline"></i>
             <i class="fa-solid fa-heart icon-filled"></i>
-          </a>
+          </router-link>
         </li>
         <li>
-          <a href="#" class="cart-btn" aria-label="Корзина" title="Корзина">
+          <router-link to="/basket" class="cart-btn" aria-label="Корзина" title="Корзина">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-          </a>
+          </router-link>
         </li>
         <li>
           <router-link to="/auth" class="login">войти</router-link>

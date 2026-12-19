@@ -57,11 +57,6 @@ onMounted(loadProduct)
 </script>
 
 <template>
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-  />
-
   <header>
     <nav class="nav-bar">
       <div class="nav-left">
@@ -320,15 +315,15 @@ onMounted(loadProduct)
   margin-bottom: 25px;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
-  background: white;
-  color: #333;
+  background: black;
+  color: white;
   font-size: 15px;
   cursor: pointer;
   transition: 0.25s;
 }
 
 .back-btn:hover {
-  background: #f3f4f6;
+  background: #383838;
   transform: translateX(-3px);
 }
 
@@ -460,7 +455,6 @@ onMounted(loadProduct)
   margin-top: 22px;
 }
 
-.add-to-cart-btn,
 .favorite-btn {
   display: flex;
   align-items: center;
@@ -476,15 +470,80 @@ onMounted(loadProduct)
 }
 
 .add-to-cart-btn {
+  width: 100%;
+  min-height: 52px;
   border: none;
-  background: black;
-  color: white;
+  outline: none;
+  color: #fff;
+  background: #111;
+  cursor: pointer;
+  position: relative;
+  z-index: 0;
+  border-radius: 10px;
 }
 
-.add-to-cart-btn:hover {
-  background: #212020;
-  box-shadow: 0 5px 15px rgb(235 37 225 / 0.2);
-  transform: translateY(-2px);
+.add-to-cart-btn:before {
+  content: '';
+  background: linear-gradient(
+    45deg,
+    #ff0000,
+    #ff7300,
+    #fffb00,
+    #48ff00,
+    #00ffd5,
+    #002bff,
+    #7a00ff,
+    #ff00c8,
+    #ff0000
+  );
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  background-size: 400%;
+  z-index: -1;
+  filter: blur(5px);
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  animation: glowing 20s linear infinite;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  border-radius: 10px;
+}
+
+.add-to-cart-btn:active {
+  color: #000;
+}
+
+.add-to-cart-btn:active:after {
+  background: transparent;
+}
+
+.add-to-cart-btn:hover:before {
+  opacity: 1;
+}
+
+.add-to-cart-btn:after {
+  z-index: -1;
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #111;
+  left: 0;
+  top: 0;
+  border-radius: 10px;
+}
+
+@keyframes glowing {
+  0% {
+    background-position: 0 0;
+  }
+  50% {
+    background-position: 400% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
 }
 
 .favorite-btn {

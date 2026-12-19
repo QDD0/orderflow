@@ -760,6 +760,7 @@ a i {
 
 .favorite-btn.favorite-active:hover {
   transform: translateY(-2px);
+  color: white;
   box-shadow:
     0 10px 28px rgba(230, 57, 70, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
