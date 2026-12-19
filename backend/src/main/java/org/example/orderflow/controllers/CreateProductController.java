@@ -2,7 +2,6 @@ package org.example.orderflow.controllers;
 
 import org.example.orderflow.dto.CreateProductRequest;
 import org.example.orderflow.models.Product;
-import org.example.orderflow.repositories.ProductRepository;
 import org.example.orderflow.services.ProductService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +15,10 @@ import java.util.List;
 @RequestMapping("create")
 public class CreateProductController {
     private final ProductService productServices;
-    private final ProductRepository productRepository;
 
     @Autowired
-    public CreateProductController(ProductService productServices, ProductRepository productRepository) {
+    public CreateProductController(ProductService productServices) {
         this.productServices = productServices;
-        this.productRepository = productRepository;
     }
 
     @GetMapping("")
@@ -36,16 +33,23 @@ public class CreateProductController {
     }
 
     @PutMapping("/{id}")
-    public Product updateProduct(@PathVariable Integer id, @RequestBody Product product) {
+    public Product updateProduct(@PathVariable Long id, @RequestBody CreateProductRequest product) {
         return productServices.update(id, product);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteProduct(@PathVariable Integer id) {
-        if (!productRepository.existsById(id)) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        if (!productServices.setProductActive(id, false)) {
             return ResponseEntity.notFound().build();
         }
-        productRepository.deleteById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/restore")
+    public ResponseEntity<Void> restoreProduct(@PathVariable Long id) {
+        if (!productServices.setProductActive(id, true)) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
     }
 }

@@ -11,6 +11,7 @@ import java.util.Map;
 
 import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 
 @RestController
 @RequestMapping("/files")
@@ -40,14 +41,18 @@ public class FileController {
             return ResponseEntity.badRequest().body("Некорректный ключ фотографии");
         }
 
-        ResponseBytes<GetObjectResponse> file = storageService.getFile(fileKey);
-        String contentType = file.response().contentType();
-        MediaType mediaType = contentType != null
-                ? MediaType.parseMediaType(contentType)
-                : MediaType.APPLICATION_OCTET_STREAM;
+        try {
+            ResponseBytes<GetObjectResponse> file = storageService.getFile(fileKey);
+            String contentType = file.response().contentType();
+            MediaType mediaType = contentType != null
+                    ? MediaType.parseMediaType(contentType)
+                    : MediaType.APPLICATION_OCTET_STREAM;
 
-        return ResponseEntity.ok()
-                .contentType(mediaType)
-                .body(file.asByteArray());
+            return ResponseEntity.ok()
+                    .contentType(mediaType)
+                    .body(file.asByteArray());
+        } catch (NoSuchKeyException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

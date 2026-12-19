@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, onUnmounted } from 'vue'
 
-const API_URL = import.meta.env.VITE_AUTH_URL ?? 'http://localhost:8080/auth'
+const API_URL = '/api/auth'
 
 const VANTA_THEMES = {
   light: {
