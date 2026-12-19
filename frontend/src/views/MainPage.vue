@@ -1,5 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { addToBasket, basketQuantity, isFavorite, toggleFavorite } from '@/stores/shop'
 
 const API_URL = '/api'
 const items = ref([])
@@ -36,6 +37,10 @@ function photoUrl(fileKey) {
 
 function markPhotoUnavailable(fileKey) {
   failedPhotoKeys.value = new Set(failedPhotoKeys.value).add(fileKey)
+}
+
+function addProductToBasket(item) {
+  addToBasket(item)
 }
 
 function nextSlide() {
@@ -282,21 +287,31 @@ onBeforeUnmount(() => {
 
             <button
               class="favorite-btn"
-              :class="{ 'favorite-active': isFavorite }"
-              @click="toggleFavorite"
+              :class="{ 'favorite-active': isFavorite(item.idProduct) }"
+              @click.stop.prevent="toggleFavorite(item)"
               type="button"
             >
-              <span class="favorite-icon">{{ isFavorite ? '♥' : '♡' }}</span>
-              <span>{{ isFavorite ? 'В избранном' : 'В избранное' }}</span>
+              <span class="favorite-icon">{{ isFavorite(item.idProduct) ? '♥' : '♡' }}</span>
+              <span>{{ isFavorite(item.idProduct) ? 'В избранном' : 'В избранное' }}</span>
             </button>
 
             <button
               class="buy-button"
-              :disabled="item.countProduct === 0"
+              :disabled="
+                item.countProduct === 0 || basketQuantity(item.idProduct) >= item.countProduct
+              "
               type="button"
-              @click.stop.prevent
+              @click.stop.prevent="addProductToBasket(item)"
             >
-              {{ item.countProduct > 0 ? 'В корзину' : 'Нет в наличии' }}
+              {{
+                item.countProduct === 0
+                  ? 'Нет в наличии'
+                  : basketQuantity(item.idProduct) >= item.countProduct
+                    ? 'Максимум в корзине'
+                    : basketQuantity(item.idProduct)
+                      ? `В корзине: ${basketQuantity(item.idProduct)}`
+                      : 'В корзину'
+              }}
             </button>
           </div>
         </article>

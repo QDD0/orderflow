@@ -1,38 +1,10 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { addToBasket, favorites, removeFavorite as removeFromFavorites } from '@/stores/shop'
 
 const router = useRouter()
-const items = ref([
-  {
-    id: 1,
-    title: 'Кружка керамическая',
-    category: 'Посуда',
-    price: 590,
-    icon: 'fa-mug-hot',
-  },
-  {
-    id: 2,
-    title: 'Наушники беспроводные',
-    category: 'Электроника',
-    price: 4290,
-    icon: 'fa-headphones',
-  },
-  {
-    id: 3,
-    title: 'Ежедневник в твёрдой обложке',
-    category: 'Канцелярия',
-    price: 450,
-    icon: 'fa-book',
-  },
-  {
-    id: 4,
-    title: 'Рюкзак городской',
-    category: 'Аксессуары',
-    price: 3190,
-    icon: 'fa-bag-shopping',
-  },
-])
+const items = favorites
 const message = ref('')
 const messageType = ref('')
 const itemCount = computed(() => items.value.length)
@@ -62,17 +34,30 @@ function showMessage(text, type) {
 }
 
 function removeFavorite(item) {
-  items.value = items.value.filter((favorite) => favorite.id !== item.id)
-  showMessage(`«${item.title}» удалён из избранного`, 'success')
+  removeFromFavorites(item.idProduct)
+  showMessage(`«${item.nameProduct}» удалён из избранного`, 'success')
+}
+
+function addItemToBasket(item) {
+  if (addToBasket(item)) {
+    showMessage(`«${item.nameProduct}» добавлен в корзину`, 'success')
+  } else {
+    showMessage(`Не удалось добавить «${item.nameProduct}»: проверь остаток товара`, 'error')
+  }
 }
 
 function addAllToBasket() {
   if (!items.value.length) return
 
-  const count = items.value.length
+  const addedCount = items.value.filter((item) => addToBasket(item)).length
+  if (addedCount === 0) {
+    showMessage('Не удалось добавить товары: проверь остатки', 'error')
+    return
+  }
+
   showMessage(
-    `Все товары (${count} ${pluralize(count, 'шт.', 'шт.', 'шт.')}) на сумму ${formatPrice(total.value)} добавлены в корзину`,
-    'success',
+    `Добавлено в корзину товаров: ${addedCount} из ${itemCount.value}`,
+    addedCount === itemCount.value ? 'success' : 'error',
   )
 }
 
@@ -99,21 +84,22 @@ onBeforeUnmount(() => clearTimeout(messageTimer))
         </div>
 
         <div v-if="itemCount" class="favorites-list">
-          <article v-for="item in items" :key="item.id" class="favorite-item">
+          <article v-for="item in items" :key="item.idProduct" class="favorite-item">
             <div class="favorite-image">
-              <i class="fa-solid" :class="item.icon"></i>
+              <img
+                v-if="item.photos?.[0]?.photoKey"
+                :src="`/api/files/view?key=${encodeURIComponent(item.photos[0].photoKey)}`"
+                :alt="item.nameProduct"
+              />
+              <i v-else class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
             </div>
             <div class="favorite-info">
-              <h3>{{ item.title }}</h3>
-              <p class="favorite-meta">{{ item.category }}</p>
-              <strong class="favorite-price">{{ formatPrice(item.price) }}</strong>
+              <h3>{{ item.nameProduct }}</h3>
+              <p class="favorite-meta">Товар</p>
+              <strong class="favorite-price">{{ formatPrice(Number(item.price)) }}</strong>
             </div>
             <div class="favorite-actions">
-              <button
-                class="favorite-add"
-                type="button"
-                @click="showMessage(`«${item.title}» добавлен в корзину`, 'success')"
-              >
+              <button class="favorite-add" type="button" @click="addItemToBasket(item)">
                 <i class="fa-solid fa-cart-plus"></i>
                 В корзину
               </button>
@@ -319,6 +305,14 @@ onBeforeUnmount(() => clearTimeout(messageTimer))
   background: #f2f3f5;
   color: #555;
   font-size: 26px;
+}
+
+.favorite-image img {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  border-radius: inherit;
+  object-fit: contain;
 }
 
 .favorite-info {

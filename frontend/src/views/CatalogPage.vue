@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import { addToBasket, basketQuantity, isFavorite, toggleFavorite } from '@/stores/shop'
 
 const API_URL = '/api'
 
@@ -9,6 +10,10 @@ const error = ref('')
 
 function photoUrl(fileKey) {
   return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
+}
+
+function addProductToBasket(item) {
+  addToBasket(item)
 }
 
 onMounted(async () => {
@@ -94,15 +99,15 @@ onMounted(async () => {
           </router-link>
         </li>
         <li>
-          <a href="#" class="fav-btn" aria-label="Избранное" title="Избранное">
+          <router-link to="/liked" class="fav-btn" aria-label="Избранное" title="Избранное">
             <i class="fa-regular fa-heart icon-outline"></i>
             <i class="fa-solid fa-heart icon-filled"></i>
-          </a>
+          </router-link>
         </li>
         <li>
-          <a href="#" class="cart-btn" aria-label="Корзина" title="Корзина">
+          <router-link to="/basket" class="cart-btn" aria-label="Корзина" title="Корзина">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-          </a>
+          </router-link>
         </li>
         <li>
           <router-link to="/auth" class="login">войти</router-link>
@@ -174,21 +179,31 @@ onMounted(async () => {
 
               <button
                 class="favorite-btn"
-                :class="{ 'favorite-active': isFavorite }"
-                @click.stop.prevent="toggleFavorite"
+                :class="{ 'favorite-active': isFavorite(item.idProduct) }"
+                @click.stop.prevent="toggleFavorite(item)"
                 type="button"
               >
-                <span>{{ isFavorite ? '♥' : '♡' }}</span>
-                {{ isFavorite ? 'В избранном' : 'В избранное' }}
+                <span>{{ isFavorite(item.idProduct) ? '♥' : '♡' }}</span>
+                {{ isFavorite(item.idProduct) ? 'В избранном' : 'В избранное' }}
               </button>
 
               <button
                 class="buy-button"
-                :disabled="item.countProduct === 0"
+                :disabled="
+                  item.countProduct === 0 || basketQuantity(item.idProduct) >= item.countProduct
+                "
                 type="button"
-                @click.stop.prevent
+                @click.stop.prevent="addProductToBasket(item)"
               >
-                {{ item.countProduct > 0 ? 'В корзину' : 'Нет в наличии' }}
+                {{
+                  item.countProduct === 0
+                    ? 'Нет в наличии'
+                    : basketQuantity(item.idProduct) >= item.countProduct
+                      ? 'Максимум в корзине'
+                      : basketQuantity(item.idProduct)
+                        ? `В корзине: ${basketQuantity(item.idProduct)}`
+                        : 'В корзину'
+                }}
               </button>
             </div>
           </article>

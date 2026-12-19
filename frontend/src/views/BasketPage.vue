@@ -1,6 +1,7 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { basket as basketItems, removeFromBasket, setBasketQuantity } from '@/stores/shop'
 
 const router = useRouter()
 const address = ref('Выбери точку на карте')
@@ -10,6 +11,11 @@ const orderMessage = ref('')
 const orderMessageType = ref('')
 const selectedPayment = ref('')
 const isGeocoding = ref(false)
+const items = basketItems
+const itemCount = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0))
+const productsTotal = computed(() =>
+  items.value.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0),
+)
 let selectedCoords = null
 let selectedAddress = ''
 let geocodeRequestId = 0
@@ -147,6 +153,10 @@ function goBack() {
   }
 }
 
+function formatPrice(value) {
+  return `${value.toLocaleString('ru-RU')} ₽`
+}
+
 async function loadYandexMaps() {
   if (window.ymaps) {
     return window.ymaps
@@ -200,15 +210,56 @@ onBeforeUnmount(() => {
     <div class="basket-items">
       <div class="section-heading">
         <h2>Твои товары</h2>
-        <span class="items-count">0 товаров</span>
+        <span class="items-count">{{ itemCount }} товаров</span>
       </div>
 
-      <div class="item">
+      <div v-if="!items.length" class="item">
         <div class="empty-cart">
           <i class="fa-solid fa-basket-shopping"></i>
           <h3>Корзина пока пуста</h3>
           <p>Добавь товары, чтобы перейти к оформлению заказа.</p>
         </div>
+      </div>
+      <div v-else class="basket-list">
+        <article v-for="entry in items" :key="entry.product.idProduct" class="basket-product">
+          <div class="basket-product-image">
+            <img
+              v-if="entry.product.photos?.[0]?.photoKey"
+              :src="`/api/files/view?key=${encodeURIComponent(entry.product.photos[0].photoKey)}`"
+              :alt="entry.product.nameProduct"
+            />
+            <i v-else class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+          </div>
+          <div class="basket-product-info">
+            <h3>{{ entry.product.nameProduct }}</h3>
+            <strong>{{ formatPrice(Number(entry.product.price)) }}</strong>
+          </div>
+          <div class="basket-product-actions">
+            <button
+              type="button"
+              :aria-label="`Уменьшить количество ${entry.product.nameProduct}`"
+              @click="setBasketQuantity(entry.product.idProduct, entry.quantity - 1)"
+            >
+              −
+            </button>
+            <span>{{ entry.quantity }}</span>
+            <button
+              type="button"
+              :aria-label="`Увеличить количество ${entry.product.nameProduct}`"
+              :disabled="entry.quantity >= entry.product.countProduct"
+              @click="setBasketQuantity(entry.product.idProduct, entry.quantity + 1)"
+            >
+              +
+            </button>
+            <button
+              class="basket-product-remove"
+              type="button"
+              @click="removeFromBasket(entry.product.idProduct)"
+            >
+              Удалить
+            </button>
+          </div>
+        </article>
       </div>
     </div>
 
@@ -218,7 +269,7 @@ onBeforeUnmount(() => {
 
         <div class="price-row">
           <span><i class="fa-solid fa-cube"></i> Сумма товаров</span>
-          <strong id="products-price">0 ₽</strong>
+          <strong id="products-price">{{ formatPrice(productsTotal) }}</strong>
         </div>
 
         <div class="price-row">
@@ -228,7 +279,7 @@ onBeforeUnmount(() => {
 
         <div class="total-row">
           <span>Итого</span>
-          <strong id="total-price">0 ₽</strong>
+          <strong id="total-price">{{ formatPrice(productsTotal) }}</strong>
         </div>
 
         <div class="separator"></div>
@@ -487,6 +538,78 @@ input {
   border: 1px solid var(--border);
 }
 
+.basket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.basket-product {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.basket-product-image {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #f2f3f5;
+  color: #555;
+  font-size: 24px;
+}
+
+.basket-product-image img {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+}
+
+.basket-product-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.basket-product-info h3 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.basket-product-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.basket-product-actions button {
+  min-width: 34px;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.basket-product-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.basket-product-actions .basket-product-remove {
+  padding: 0 10px;
+}
+
 .address-panel {
   display: flex;
   align-items: flex-start;
@@ -713,6 +836,15 @@ input {
 
   .basket-items {
     min-height: auto;
+  }
+
+  .basket-product {
+    flex-wrap: wrap;
+  }
+
+  .basket-product-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 }
 </style>

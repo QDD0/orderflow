@@ -1,6 +1,12 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import {
+  addToBasket,
+  basketQuantity,
+  isFavorite as isProductFavorite,
+  toggleFavorite as toggleProductFavorite,
+} from '@/stores/shop'
 
 const API_URL = '/api'
 
@@ -24,14 +30,14 @@ function selectPhoto(photo) {
   activePhoto.value = photo
 }
 
-const isFavorite = ref(false)
+const isFavorite = computed(() => isProductFavorite(product.value?.idProduct))
 
 function addToCart() {
-  console.log('Добавление в корзину:', product.value.idProduct)
+  if (product.value) addToBasket(product.value)
 }
 
 function toggleFavorite() {
-  isFavorite.value = !isFavorite.value
+  if (product.value) toggleProductFavorite(product.value)
 }
 
 function photoUrl(fileKey) {
@@ -122,15 +128,15 @@ onMounted(loadProduct)
           </router-link>
         </li>
         <li>
-          <a href="#" class="fav-btn" aria-label="Избранное" title="Избранное">
+          <router-link to="/liked" class="fav-btn" aria-label="Избранное" title="Избранное">
             <i class="fa-regular fa-heart icon-outline"></i>
             <i class="fa-solid fa-heart icon-filled"></i>
-          </a>
+          </router-link>
         </li>
         <li>
-          <a href="#" class="cart-btn" aria-label="Корзина" title="Корзина">
+          <router-link to="/basket" class="cart-btn" aria-label="Корзина" title="Корзина">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-          </a>
+          </router-link>
         </li>
         <li>
           <router-link to="/auth" class="login">войти</router-link>
@@ -185,7 +191,25 @@ onMounted(loadProduct)
         </div>
 
         <div class="actions">
-          <button class="add-to-cart-btn" @click="addToCart"><span>🛒</span> В корзину</button>
+          <button
+            class="add-to-cart-btn"
+            :disabled="
+              product.countProduct === 0 ||
+              basketQuantity(product.idProduct) >= product.countProduct
+            "
+            @click="addToCart"
+          >
+            <span>🛒</span>
+            {{
+              product.countProduct === 0
+                ? 'Нет в наличии'
+                : basketQuantity(product.idProduct) >= product.countProduct
+                  ? 'Максимум в корзине'
+                  : basketQuantity(product.idProduct)
+                    ? `В корзине: ${basketQuantity(product.idProduct)}`
+                    : 'В корзину'
+            }}
+          </button>
 
           <button
             class="favorite-btn"

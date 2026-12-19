@@ -6,6 +6,7 @@ import CatalogPage from '../views/CatalogPage.vue'
 import DetailsPage from '../views/DetailsPage.vue'
 import LikedPage from '@/views/LikedPage.vue'
 import BasketPage from '@/views/BasketPage.vue'
+import ProfilePage from '@/views/ProfilePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -17,6 +18,7 @@ const router = createRouter({
     { path: '/catalog/product/:id', name: 'details', component: DetailsPage },
     { path: '/liked', name: 'liked', component: LikedPage },
     { path: '/basket', name: 'basket', component: BasketPage },
+    { path: '/profile', name: 'profile', component: ProfilePage },
   ],
 })
 
