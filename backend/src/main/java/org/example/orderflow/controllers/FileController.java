@@ -1,21 +1,29 @@
 package org.example.orderflow.controllers;
 
 import org.example.orderflow.services.B2StorageService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Map;
 
 import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 @RestController
 @RequestMapping("/files")
 public class FileController {
+    private static final Logger logger = LoggerFactory.getLogger(FileController.class);
+
     private final B2StorageService storageService;
 
     public FileController(B2StorageService storageService) {
@@ -50,9 +58,18 @@ public class FileController {
 
             return ResponseEntity.ok()
                     .contentType(mediaType)
+                    .cacheControl(
+                            CacheControl.maxAge(Duration.ofDays(365))
+                                    .cachePublic()
+                                    .immutable()
+                    )
                     .body(file.asByteArray());
         } catch (NoSuchKeyException e) {
             return ResponseEntity.notFound().build();
+        } catch (S3Exception e) {
+            logger.error("B2 failed to retrieve file with key {}", fileKey, e);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body("Файловое хранилище временно недоступно");
         }
     }
 }
