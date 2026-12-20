@@ -135,6 +135,59 @@ onMounted(async () => {
       </div>
     </div>
 
+    <section class="search-section">
+      <div class="search-container">
+        <form class="search-form" @submit.prevent>
+          <div class="search-fields">
+            <div class="search-field">
+              <i class="fas fa-store field-icon"></i>
+              <select id="store-type" name="store-type" aria-label="Тип магазина">
+                <option value="">Все типы</option>
+                <option value="online">Онлайн-магазин</option>
+                <option value="offline">Офлайн-магазин</option>
+              </select>
+            </div>
+
+            <div class="search-field">
+              <i class="fas fa-copyright field-icon"></i>
+              <select id="brands" name="brands" aria-label="Бренд">
+                <option value="">Все бренды</option>
+                <option value="nike">Nike</option>
+                <option value="adidas">Adidas</option>
+                <option value="puma">Puma</option>
+              </select>
+            </div>
+
+            <div class="search-field">
+              <i class="fas fa-box field-icon"></i>
+              <select id="category" name="category" aria-label="Категория">
+                <option value="">Все категории</option>
+                <option value="shoes">Обувь</option>
+                <option value="clothes">Одежда</option>
+                <option value="accessories">Аксессуары</option>
+              </select>
+            </div>
+
+            <div class="search-field">
+              <i class="fas fa-location-dot field-icon"></i>
+              <select id="city" name="city" aria-label="Город">
+                <option value="">Любой город</option>
+                <option value="msc">Москва</option>
+                <option value="sch">Сочи</option>
+                <option value="spb">Питер</option>
+                <option value="rs">Ростов</option>
+              </select>
+            </div>
+
+            <button type="submit" class="search-button">
+              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+              <span>Найти</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <section>
       <p v-if="loading" class="catalog-status">Загрузка...</p>
 
@@ -394,6 +447,112 @@ onMounted(async () => {
   transform: translateY(-1px);
 }
 
+.search-section {
+  position: relative;
+  z-index: 10;
+  margin: 24px 0 32px;
+}
+
+.search-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  border: 1px solid #edf0f3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.07),
+    0 2px 5px rgba(15, 23, 42, 0.04);
+}
+
+.search-form {
+  width: 100%;
+}
+
+.search-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-field .field-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 0.9rem;
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.search-field select {
+  width: 100%;
+  height: 46px;
+  padding: 0 38px 0 36px;
+  appearance: none;
+  border: 1px solid #e1e5ea;
+  border-radius: 10px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.search-field select:hover {
+  border-color: #cbd5e1;
+}
+
+.search-field select:focus {
+  outline: none;
+  border-color: #111;
+}
+
+.search-field:hover .field-icon {
+  color: #111;
+}
+
+.search-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d7263d 0%, #b81e33 100%);
+  box-shadow: 0 6px 16px rgba(215, 38, 61, 0.25);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.search-button:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #e0304a 0%, #c81f36 100%);
+  box-shadow: 0 10px 24px rgba(215, 38, 61, 0.35);
+}
+
 @media (max-width: 600px) {
   .catalog-page {
     margin: 20px auto 44px;
@@ -427,6 +586,34 @@ onMounted(async () => {
     margin-top: 2px;
     padding: 8px 16px;
     font-size: 0.85rem;
+  }
+
+  .search-section {
+    margin: 16px 0 24px;
+  }
+
+  .search-container {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .search-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .search-button {
+    width: 100%;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .search-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-button {
+    width: 100%;
+    grid-column: 1 / -1;
   }
 }
 </style>
