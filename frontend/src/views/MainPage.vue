@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { addToBasket, basketQuantity, isFavorite, toggleFavorite } from '@/stores/shop'
 
 const API_URL = '/api'
@@ -10,6 +10,19 @@ const error = ref('')
 const sliderTrack = ref(null)
 let sliderTimer = null
 let slideIndex = 0
+
+const searchQuery = ref('')
+
+const filteredItems = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  if (!query) return []
+
+  return items.value.filter((p) => {
+    const name = String(p.nameProduct || '').toLowerCase()
+    const sku = String(p.sku || '').toLowerCase()
+    return name.includes(query) || sku.includes(query)
+  })
+})
 
 async function loadProducts() {
   loading.value = true
@@ -116,11 +129,40 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <form action="/search" method="get" class="find-item">
-          <input type="search" placeholder="поиск" aria-label="Поиск" />
+        <form action="/search" @submit.prevent class="find-item">
+          <input v-model="searchQuery" id="search" type="text" placeholder="Поиск по названию или артикулу" />
+
           <button type="submit" aria-label="Найти">
             <i class="fa-brands fa-sistrix" aria-hidden="true"></i>
           </button>
+
+          <ul v-if="searchQuery.trim() && filteredItems.length">
+            <li v-for="item in filteredItems" :key="item.idProduct">
+              <router-link :to="`/catalog/product/${item.idProduct}`" class="item-link">
+                <img
+                  v-if="
+                    item.photos?.length &&
+                    item.photos[0].photoKey &&
+                    !failedPhotoKeys.has(item.photos[0].photoKey)
+                  "
+                  class="search-photo"
+                  :src="photoUrl(item.photos[0].photoKey)"
+                  :alt="item.nameProduct"
+                  @error="markPhotoUnavailable(item.photos[0].photoKey)"
+                />
+                <span v-else class="search-photo-placeholder" aria-hidden="true">
+                  <i class="fa-solid fa-bag-shopping"></i>
+                </span>
+
+                <span class="search-result-info">
+                  <strong class="search-result-name">{{ item.nameProduct }}</strong>
+                  <span class="search-result-price">{{ item.price.toLocaleString('ru-RU') }} ₽</span>
+                </span>
+              </router-link>
+            </li>
+          </ul>
+
+          <p v-else-if="searchQuery.trim()">Ничего не найдено</p>
         </form>
       </div>
 
@@ -387,12 +429,3 @@ onBeforeUnmount(() => {
 
 <style scoped src="../css/style.css"></style>
 <style scoped src="../css/foot.css"></style>
-
-<style scoped>
-.item-photo {
-  width: 100%;
-  height: 100%;
-  border-radius: 16px;
-  object-fit: contain;
-}
-</style>

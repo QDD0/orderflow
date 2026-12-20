@@ -1,7 +1,5 @@
 package org.example.orderflow.models;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -28,12 +26,10 @@ public class Product {
 
     @ManyToOne
     @JoinColumn(name = "id_brand")
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Brand brand;
 
     @ManyToOne
     @JoinColumn(name = "id_category")
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Category category;
 
     @Column(name = "description")

@@ -17,5 +17,6 @@ public class Brand {
     private String nameBrand;
 
     @OneToMany(mappedBy = "brand")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private List<Product> productList;
 }
