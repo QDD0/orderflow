@@ -88,6 +88,7 @@ onBeforeUnmount(() => clearTimeout(messageTimer))
             <div class="favorite-image">
               <img
                 v-if="item.photos?.[0]?.photoKey"
+                class="favorite-photo"
                 :src="`/api/files/view?key=${encodeURIComponent(item.photos[0].photoKey)}`"
                 :alt="item.nameProduct"
               />

@@ -11,12 +11,31 @@ import {
 const API_URL = '/api'
 
 const product = ref(null)
+const products = ref([])
 const route = useRoute()
 const activePhoto = ref(null)
 
 const productPhotos = computed(() => product.value?.photos?.filter((p) => p.photoKey) ?? [])
 
 const mainPhoto = computed(() => activePhoto.value ?? productPhotos.value[0] ?? null)
+
+const searchQuery = ref('')
+const failedPhotoKeys = ref(new Set())
+
+const filteredItems = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  if (!query) return []
+
+  return products.value.filter((p) => {
+    const name = String(p.nameProduct || '').toLowerCase()
+    const sku = String(p.sku || '').toLowerCase()
+    return name.includes(query) || sku.includes(query)
+  })
+})
+
+function markPhotoUnavailable(fileKey) {
+  failedPhotoKeys.value = new Set(failedPhotoKeys.value).add(fileKey)
+}
 
 watch(
   product,
@@ -59,7 +78,24 @@ async function loadProduct() {
   }
 }
 
-onMounted(loadProduct)
+async function loadProducts() {
+  try {
+    const response = await fetch(`${API_URL}/catalog`)
+
+    if (!response.ok) {
+      throw new Error(`Ошибка загрузки товаров: ${response.status}`)
+    }
+
+    products.value = await response.json()
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+onMounted(() => {
+  loadProduct()
+  loadProducts()
+})
 </script>
 
 <template>
@@ -112,11 +148,47 @@ onMounted(loadProduct)
           </div>
         </div>
 
-        <form action="/search" method="get" class="find-item">
-          <input type="search" placeholder="поиск" aria-label="Поиск" />
+        <form action="/search" @submit.prevent class="find-item">
+          <input
+            v-model="searchQuery"
+            id="search"
+            type="text"
+            placeholder="Поиск по названию или артикулу"
+          />
+
           <button type="submit" aria-label="Найти">
             <i class="fa-brands fa-sistrix" aria-hidden="true"></i>
           </button>
+
+          <ul v-if="searchQuery.trim() && filteredItems.length">
+            <li v-for="item in filteredItems" :key="item.idProduct">
+              <router-link :to="`/catalog/product/${item.idProduct}`" class="item-link">
+                <img
+                  v-if="
+                    item.photos?.length &&
+                    item.photos[0].photoKey &&
+                    !failedPhotoKeys.has(item.photos[0].photoKey)
+                  "
+                  class="search-photo"
+                  :src="photoUrl(item.photos[0].photoKey)"
+                  :alt="item.nameProduct"
+                  @error="markPhotoUnavailable(item.photos[0].photoKey)"
+                />
+                <span v-else class="search-photo-placeholder" aria-hidden="true">
+                  <i class="fa-solid fa-bag-shopping"></i>
+                </span>
+
+                <span class="search-result-info">
+                  <strong class="search-result-name">{{ item.nameProduct }}</strong>
+                  <span class="search-result-price"
+                    >{{ item.price.toLocaleString('ru-RU') }} ₽</span
+                  >
+                </span>
+              </router-link>
+            </li>
+          </ul>
+
+          <p v-else-if="searchQuery.trim()">Ничего не найдено</p>
         </form>
       </div>
 

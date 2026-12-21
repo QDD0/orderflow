@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 
 const API_URL = '/api'
 const loading = ref(true)
@@ -34,6 +34,23 @@ const countReserved = ref(0)
 const errorMessage = ref('')
 const successMessage = ref('')
 const productActionError = ref('')
+
+const searchQuery = ref('')
+
+const filteredItems = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  if (!query) return []
+
+  return products.value.filter((p) => {
+    const name = String(p.nameProduct || '').toLowerCase()
+    const sku = String(p.sku || '').toLowerCase()
+    return name.includes(query) || sku.includes(query)
+  })
+})
+
+const visibleProducts = computed(() =>
+  searchQuery.value.trim() ? filteredItems.value : products.value,
+)
 
 function photoUrl(fileKey) {
   return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
@@ -372,14 +389,27 @@ onMounted(() => {
   <main class="create-page">
     <h1 class="create-page__title">Управление товарами</h1>
 
-    <input class="create-page__search" type="search" placeholder="Поиск товара" />
+    <div class="both">
+      <form action="/search" @submit.prevent class="find-item">
+        <input
+          v-model="searchQuery"
+          id="search"
+          type="text"
+          placeholder="Поиск по названию или артикулу"
+        />
 
-    <button class="add-page__button" type="button" @click="openModal">Добавить товар</button>
-    <router-link to="/"
-      ><button class="back-page__button" type="button" @click="openModal">
-        Назад
-      </button></router-link
-    >
+        <button type="submit" aria-label="Найти">
+          <i class="fa-brands fa-sistrix" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <button class="add-page__button" type="button" @click="openModal">Добавить товар</button>
+      <router-link to="/"
+        ><button class="back-page__button" type="button" @click="openModal">
+          Назад
+        </button></router-link
+      >
+    </div>
 
     <dialog ref="modal" class="create-page__modal">
       <form @submit.prevent="editingProductId ? updateProduct() : createProduct()">
@@ -513,7 +543,7 @@ onMounted(() => {
       <p v-if="productActionError" class="create-page__error" role="alert">
         {{ productActionError }}
       </p>
-      <div v-for="item in products" :key="item.idProduct">
+      <div v-for="item in visibleProducts" :key="item.idProduct">
         <article class="create-product-card">
           <div class="create-product-card__image">
             <img
@@ -571,260 +601,4 @@ onMounted(() => {
   </main>
 </template>
 
-<style scoped>
-.create-page {
-  width: min(1200px, calc(100% - 32px));
-  margin: 32px auto;
-}
-
-.create-page__title {
-  margin-bottom: 20px;
-}
-
-.create-page__search {
-  width: min(100%, 360px);
-  margin-right: 12px;
-  padding: 10px 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-}
-
-.create-page__button {
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: black;
-  color: #fff;
-  cursor: pointer;
-  max-width: 100%;
-}
-
-.back-page__button {
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: #d7d7d7;
-  color: black;
-  cursor: pointer;
-  width: 150px;
-}
-
-.add-page__button {
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: black;
-  color: #fff;
-  cursor: pointer;
-  width: 150px;
-  margin-right: 20px;
-}
-
-.create-page__button:hover {
-  background: #444;
-}
-
-.back-page__button:hover {
-  background: #aaa;
-  color: white;
-}
-
-.add-page__button:hover {
-  background: #444;
-}
-
-.create-page__button--secondary {
-  background: #e8e8e8;
-  color: #222;
-}
-
-.create-page__button--secondary:hover {
-  background: #d7d7d7;
-}
-
-.create-page__products {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 20px;
-  margin-top: 24px;
-}
-
-.create-product-card {
-  display: flex;
-  height: 100%;
-  min-height: 390px;
-  flex-direction: column;
-  padding: 14px;
-  border: 1px solid #e7e7e7;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgb(17 17 17 / 8%);
-}
-
-.create-product-card__image {
-  display: flex;
-  height: 190px;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  color: #aaa;
-}
-
-.create-product-card__image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.create-product-card__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.create-product-card__title,
-.create-product-card__description,
-.create-product-card__price,
-.create-product-card__stock {
-  margin: 0;
-}
-
-.create-product-card__title {
-  font-size: 1.1rem;
-}
-
-.create-product-card__description {
-  color: #666;
-}
-
-.create-product-card__meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-}
-
-.create-product-card__price {
-  font-size: 1.3rem;
-  font-weight: 700;
-}
-
-.create-product-card__stock {
-  color: #1d7a4f;
-  text-align: right;
-}
-
-.create-product-card__stock--out {
-  color: #888;
-}
-
-.create-product-card__actions,
-.create-page__form-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.create-page__error {
-  grid-column: 1 / -1;
-  color: #b42318;
-}
-
-.create-page__modal {
-  box-sizing: border-box;
-  max-height: 90vh;
-  max-height: 90dvh;
-  border-radius: 20px;
-  border: none;
-  padding: 25px;
-  max-width: 500px;
-  width: 90%;
-  overflow-y: auto;
-}
-
-.create-page__modal form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.create-page__modal input,
-.create-page__modal select,
-.create-page__modal textarea {
-  padding: 8px;
-}
-
-.create-page__modal textarea {
-  min-height: 70px;
-}
-
-.create-page__photo-preview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.create-page__photo-preview img {
-  width: 100px;
-  height: 100px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-@media (max-width: 600px) {
-  .create-page {
-    width: calc(100% - 24px);
-    margin: 20px auto;
-  }
-
-  .create-page__search {
-    display: block;
-    margin: 0 0 12px;
-  }
-
-  .create-page__products {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .create-product-card__actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .create-product-card__actions .create-page__button {
-    min-width: 0;
-    width: 100%;
-    padding: 10px;
-    overflow-wrap: anywhere;
-  }
-
-  .create-page__modal {
-    width: calc(100% - 24px);
-    max-width: none;
-    padding: 20px;
-  }
-
-  .create-page__form-actions {
-    position: sticky;
-    bottom: -20px;
-    padding: 12px 0 0;
-    background: #fff;
-  }
-}
-
-@media (max-width: 380px) {
-  .create-product-card__actions {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .create-page__form-actions {
-    flex-direction: column;
-  }
-}
-</style>
+<style scoped src="../css/management.css"></style>
