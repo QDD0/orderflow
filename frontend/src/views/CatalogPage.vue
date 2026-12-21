@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { addToBasket, basketQuantity, isFavorite, toggleFavorite } from '@/stores/shop'
 
 const API_URL = '/api'
@@ -8,8 +8,26 @@ const products = ref([])
 const loading = ref(true)
 const error = ref('')
 
+const searchQuery = ref('')
+const failedPhotoKeys = ref(new Set())
+
+const filteredItems = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  if (!query) return []
+
+  return products.value.filter((p) => {
+    const name = String(p.nameProduct || '').toLowerCase()
+    const sku = String(p.sku || '').toLowerCase()
+    return name.includes(query) || sku.includes(query)
+  })
+})
+
 function photoUrl(fileKey) {
   return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
+}
+
+function markPhotoUnavailable(fileKey) {
+  failedPhotoKeys.value = new Set(failedPhotoKeys.value).add(fileKey)
 }
 
 function addProductToBasket(item) {
@@ -83,11 +101,47 @@ onMounted(async () => {
           </div>
         </div>
 
-        <form action="/search" method="get" class="find-item">
-          <input type="search" placeholder="поиск" aria-label="Поиск" />
+        <form action="/search" @submit.prevent class="find-item">
+          <input
+            v-model="searchQuery"
+            id="search"
+            type="text"
+            placeholder="Поиск по названию или артикулу"
+          />
+
           <button type="submit" aria-label="Найти">
             <i class="fa-brands fa-sistrix" aria-hidden="true"></i>
           </button>
+
+          <ul v-if="searchQuery.trim() && filteredItems.length">
+            <li v-for="item in filteredItems" :key="item.idProduct">
+              <router-link :to="`/catalog/product/${item.idProduct}`" class="item-link">
+                <img
+                  v-if="
+                    item.photos?.length &&
+                    item.photos[0].photoKey &&
+                    !failedPhotoKeys.has(item.photos[0].photoKey)
+                  "
+                  class="search-photo"
+                  :src="photoUrl(item.photos[0].photoKey)"
+                  :alt="item.nameProduct"
+                  @error="markPhotoUnavailable(item.photos[0].photoKey)"
+                />
+                <span v-else class="search-photo-placeholder" aria-hidden="true">
+                  <i class="fa-solid fa-bag-shopping"></i>
+                </span>
+
+                <span class="search-result-info">
+                  <strong class="search-result-name">{{ item.nameProduct }}</strong>
+                  <span class="search-result-price"
+                    >{{ item.price.toLocaleString('ru-RU') }} ₽</span
+                  >
+                </span>
+              </router-link>
+            </li>
+          </ul>
+
+          <p v-else-if="searchQuery.trim()">Ничего не найдено</p>
         </form>
       </div>
 
@@ -134,6 +188,59 @@ onMounted(async () => {
         <router-link to="/catalog" class="promo-button">Смотреть</router-link>
       </div>
     </div>
+
+    <section class="search-section">
+      <div class="search-container">
+        <form class="search-form" @submit.prevent>
+          <div class="search-fields">
+            <div class="search-field">
+              <i class="fas fa-store field-icon"></i>
+              <select id="store-type" name="store-type" aria-label="Тип магазина">
+                <option value="">Все типы</option>
+                <option value="online">Онлайн-магазин</option>
+                <option value="offline">Офлайн-магазин</option>
+              </select>
+            </div>
+
+            <div class="search-field">
+              <i class="fas fa-copyright field-icon"></i>
+              <select id="brands" name="brands" aria-label="Бренд">
+                <option value="">Все бренды</option>
+                <option value="nike">Nike</option>
+                <option value="adidas">Adidas</option>
+                <option value="puma">Puma</option>
+              </select>
+            </div>
+
+            <div class="search-field">
+              <i class="fas fa-box field-icon"></i>
+              <select id="category" name="category" aria-label="Категория">
+                <option value="">Все категории</option>
+                <option value="shoes">Обувь</option>
+                <option value="clothes">Одежда</option>
+                <option value="accessories">Аксессуары</option>
+              </select>
+            </div>
+
+            <div class="search-field">
+              <i class="fas fa-location-dot field-icon"></i>
+              <select id="city" name="city" aria-label="Город">
+                <option value="">Любой город</option>
+                <option value="msc">Москва</option>
+                <option value="sch">Сочи</option>
+                <option value="spb">Питер</option>
+                <option value="rs">Ростов</option>
+              </select>
+            </div>
+
+            <button type="submit" class="search-button">
+              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+              <span>Найти</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
 
     <section>
       <p v-if="loading" class="catalog-status">Загрузка...</p>
@@ -279,154 +386,5 @@ onMounted(async () => {
 </template>
 
 <style scoped src="../css/style.css"></style>
+<style scoped src="../css/catalog.css"></style>
 <style scoped src="../css/foot.css"></style>
-
-<style scoped>
-.item-photo {
-  width: 100%;
-  height: 100%;
-  border-radius: 16px;
-  object-fit: contain;
-}
-
-.catalog-page {
-  max-width: 1200px;
-  margin: 32px auto 64px;
-  padding: 0 24px;
-}
-
-.catalog-status {
-  font-size: 1rem;
-  color: #444;
-  padding: 20px 0;
-}
-
-.catalog-status.error {
-  color: #b12727;
-}
-
-.catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 24px;
-}
-
-.item-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.promo-video-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1440 / 500;
-  margin-bottom: 32px;
-  border-radius: 22px;
-  overflow: hidden;
-  clip-path: inset(0 round 22px);
-  isolation: isolate;
-  background: #000;
-  box-shadow: 0 14px 30px rgb(17 17 17 / 8%);
-  line-height: 0;
-}
-
-.promo-video {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-.promo-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 0 60px;
-  border-radius: inherit;
-  line-height: normal;
-  color: #fff;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.55) 0%,
-    rgba(0, 0, 0, 0.15) 50%,
-    rgba(0, 0, 0, 0) 100%
-  );
-}
-
-.promo-title {
-  margin: 0;
-  font-size: 2.4rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.promo-subtitle {
-  margin: 0;
-  font-size: 1.1rem;
-  opacity: 0.9;
-}
-
-.promo-button {
-  margin-top: 8px;
-  padding: 12px 24px;
-  background: #fff;
-  color: #111;
-  border-radius: 999px;
-  font-weight: 700;
-  text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    background 0.2s ease;
-}
-
-.promo-button:hover {
-  background: #f0f0f0;
-  transform: translateY(-1px);
-}
-
-@media (max-width: 600px) {
-  .catalog-page {
-    margin: 20px auto 44px;
-    padding: 0 16px;
-  }
-
-  .promo-video-wrap {
-    aspect-ratio: 4 / 3;
-    border-radius: 16px;
-  }
-
-  .promo-video,
-  .promo-overlay {
-    border-radius: inherit;
-  }
-
-  .promo-overlay {
-    gap: 8px;
-    padding: 0 20px;
-  }
-
-  .promo-title {
-    font-size: clamp(1.1rem, 5vw, 1.6rem);
-  }
-
-  .promo-subtitle {
-    font-size: 0.85rem;
-  }
-
-  .promo-button {
-    margin-top: 2px;
-    padding: 8px 16px;
-    font-size: 0.85rem;
-  }
-}
-</style>
