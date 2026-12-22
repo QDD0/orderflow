@@ -206,141 +206,145 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="basket">
-    <div class="basket-items">
-      <div class="section-heading">
-        <h2>Твои товары</h2>
-        <span class="items-count">{{ itemCount }} товаров</span>
-      </div>
-
-      <div v-if="!items.length" class="item">
-        <div class="empty-cart">
-          <i class="fa-solid fa-basket-shopping"></i>
-          <h3>Корзина пока пуста</h3>
-          <p>Добавь товары, чтобы перейти к оформлению заказа.</p>
-        </div>
-      </div>
-      <div v-else class="basket-list">
-        <article v-for="entry in items" :key="entry.product.idProduct" class="basket-product">
-          <div class="basket-product-image">
-            <img
-              v-if="entry.product.photos?.[0]?.photoKey"
-              :src="`/api/files/view?key=${encodeURIComponent(entry.product.photos[0].photoKey)}`"
-              :alt="entry.product.nameProduct"
-            />
-            <i v-else class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
-          </div>
-          <div class="basket-product-info">
-            <h3>{{ entry.product.nameProduct }}</h3>
-            <strong>{{ formatPrice(Number(entry.product.price)) }}</strong>
-          </div>
-          <div class="basket-product-actions">
-            <button
-              type="button"
-              :aria-label="`Уменьшить количество ${entry.product.nameProduct}`"
-              @click="setBasketQuantity(entry.product.idProduct, entry.quantity - 1)"
-            >
-              −
-            </button>
-            <span>{{ entry.quantity }}</span>
-            <button
-              type="button"
-              :aria-label="`Увеличить количество ${entry.product.nameProduct}`"
-              :disabled="entry.quantity >= entry.product.countProduct"
-              @click="setBasketQuantity(entry.product.idProduct, entry.quantity + 1)"
-            >
-              +
-            </button>
-            <button
-              class="basket-product-remove"
-              type="button"
-              @click="removeFromBasket(entry.product.idProduct)"
-            >
-              Удалить
-            </button>
-          </div>
-        </article>
-      </div>
-    </div>
-
-    <aside class="order-summary">
-      <div class="info">
-        <h2>Оформление заказа</h2>
-
-        <div class="price-row">
-          <span><i class="fa-solid fa-cube"></i> Сумма товаров</span>
-          <strong id="products-price">{{ formatPrice(productsTotal) }}</strong>
+  <main class="page">
+    <section class="basket">
+      <div class="basket-items">
+        <div class="section-heading">
+          <h2>Твои товары</h2>
+          <span class="items-count">{{ itemCount }} товаров</span>
         </div>
 
-        <div class="price-row">
-          <span><i class="fa-solid fa-truck"></i> Доставка</span>
-          <strong id="delivery-price">Бесплатно</strong>
-        </div>
-
-        <div class="total-row">
-          <span>Итого</span>
-          <strong id="total-price">{{ formatPrice(productsTotal) }}</strong>
-        </div>
-
-        <div class="separator"></div>
-
-        <h3>Адрес доставки</h3>
-        <p class="hint">Нажми на карту или передвинь метку, чтобы указать адрес.</p>
-
-        <div id="map"></div>
-
-        <div class="address-panel">
-          <i class="fa-solid fa-location-dot"></i>
-          <div class="address-content">
-            <strong>Адрес</strong>
-            <span aria-live="polite">{{ address }}</span>
+        <div v-if="!items.length" class="item">
+          <div class="empty-cart">
+            <i class="fa-solid fa-basket-shopping"></i>
+            <h3>Корзина пока пуста</h3>
+            <p>Добавь товары, чтобы перейти к оформлению заказа.</p>
           </div>
         </div>
-
-        <p class="map-status" :class="mapStatusType" aria-live="polite">{{ mapStatus }}</p>
-
-        <h3>Способ оплаты</h3>
-
-        <div class="type-order">
-          <label class="btn-checkbox" :class="{ selected: selectedPayment === 'card' }">
-            <input v-model="selectedPayment" type="radio" name="payment" value="card" />
-            <span>
-              <i class="fa-regular fa-credit-card"></i>
-              Картой
-            </span>
-          </label>
-
-          <label class="btn-checkbox" :class="{ selected: selectedPayment === 'cash' }">
-            <input v-model="selectedPayment" type="radio" name="payment" value="cash" />
-            <span>
-              <i class="fa-solid fa-money-bill-wave"></i>
-              Наличными
-            </span>
-          </label>
-
-          <label class="btn-checkbox" :class="{ selected: selectedPayment === 'usdc' }">
-            <input v-model="selectedPayment" type="radio" name="payment" value="usdc" />
-            <span>
-              <i class="fa-brands fa-bitcoin"></i>
-              USDC
-            </span>
-          </label>
+        <div v-else class="basket-list">
+          <article v-for="entry in items" :key="entry.product.idProduct" class="basket-product">
+            <div class="basket-product-image">
+              <img
+                v-if="entry.product.photos?.[0]?.photoKey"
+                :src="`/api/files/view?key=${encodeURIComponent(entry.product.photos[0].photoKey)}`"
+                :alt="entry.product.nameProduct"
+              />
+              <i v-else class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+            </div>
+            <div class="basket-product-info">
+              <h3>{{ entry.product.nameProduct }}</h3>
+              <strong>{{ formatPrice(Number(entry.product.price)) }}</strong>
+            </div>
+            <div class="basket-product-actions">
+              <button
+                type="button"
+                :aria-label="`Уменьшить количество ${entry.product.nameProduct}`"
+                @click="setBasketQuantity(entry.product.idProduct, entry.quantity - 1)"
+              >
+                −
+              </button>
+              <span>{{ entry.quantity }}</span>
+              <button
+                type="button"
+                :aria-label="`Увеличить количество ${entry.product.nameProduct}`"
+                :disabled="entry.quantity >= entry.product.countProduct"
+                @click="setBasketQuantity(entry.product.idProduct, entry.quantity + 1)"
+              >
+                +
+              </button>
+              <button
+                class="basket-product-remove"
+                type="button"
+                @click="removeFromBasket(entry.product.idProduct)"
+              >
+                Удалить
+              </button>
+            </div>
+          </article>
         </div>
-
-        <button class="glow-on-hover" type="button" :disabled="isGeocoding" @click="placeOrder">
-          Оформить заказ
-          <i class="fa-solid fa-arrow-right"></i>
-        </button>
-
-        <button class="glow-on-hover secondary" type="button" @click="goBack">
-          <i class="fa-solid fa-arrow-left"></i>
-          Вернуться назад
-        </button>
-
-        <p class="order-message" :class="orderMessageType" aria-live="polite">{{ orderMessage }}</p>
       </div>
-    </aside>
-  </section>
+
+      <aside class="order-summary">
+        <div class="info">
+          <h2>Оформление заказа</h2>
+
+          <div class="price-row">
+            <span><i class="fa-solid fa-cube"></i> Сумма товаров</span>
+            <strong id="products-price">{{ formatPrice(productsTotal) }}</strong>
+          </div>
+
+          <div class="price-row">
+            <span><i class="fa-solid fa-truck"></i> Доставка</span>
+            <strong id="delivery-price">Бесплатно</strong>
+          </div>
+
+          <div class="total-row">
+            <span>Итого</span>
+            <strong id="total-price">{{ formatPrice(productsTotal) }}</strong>
+          </div>
+
+          <div class="separator"></div>
+
+          <h3>Адрес доставки</h3>
+          <p class="hint">Нажми на карту или передвинь метку, чтобы указать адрес.</p>
+
+          <div id="map"></div>
+
+          <div class="address-panel">
+            <i class="fa-solid fa-location-dot"></i>
+            <div class="address-content">
+              <strong>Адрес</strong>
+              <span aria-live="polite">{{ address }}</span>
+            </div>
+          </div>
+
+          <p class="map-status" :class="mapStatusType" aria-live="polite">{{ mapStatus }}</p>
+
+          <h3>Способ оплаты</h3>
+
+          <div class="type-order">
+            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'card' }">
+              <input v-model="selectedPayment" type="radio" name="payment" value="card" />
+              <span>
+                <i class="fa-regular fa-credit-card"></i>
+                Картой
+              </span>
+            </label>
+
+            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'cash' }">
+              <input v-model="selectedPayment" type="radio" name="payment" value="cash" />
+              <span>
+                <i class="fa-solid fa-money-bill-wave"></i>
+                Наличными
+              </span>
+            </label>
+
+            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'usdc' }">
+              <input v-model="selectedPayment" type="radio" name="payment" value="usdc" />
+              <span>
+                <i class="fa-brands fa-bitcoin"></i>
+                USDC
+              </span>
+            </label>
+          </div>
+
+          <button class="glow-on-hover" type="button" :disabled="isGeocoding" @click="placeOrder">
+            Оформить заказ
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <button class="glow-on-hover secondary" type="button" @click="goBack">
+            <i class="fa-solid fa-arrow-left"></i>
+            Вернуться назад
+          </button>
+
+          <p class="order-message" :class="orderMessageType" aria-live="polite">
+            {{ orderMessage }}
+          </p>
+        </div>
+      </aside>
+    </section>
+  </main>
 </template>
 
 <style scoped src="../css/basket.css"></style>

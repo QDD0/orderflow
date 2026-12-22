@@ -382,7 +382,7 @@ onMounted(() => {
         <ul class="footer-bottom-links">
           <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
           <li><router-link to="/soon">Условия использования</router-link></li>
-          <li><router-link to="/soon">>Политика использования cookie</router-link></li>
+          <li><router-link to="/soon">Политика использования cookie</router-link></li>
         </ul>
         <p>© 2026 Model. Все права защищены.</p>
       </div>

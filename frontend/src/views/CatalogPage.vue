@@ -32,6 +32,15 @@ function markPhotoUnavailable(fileKey) {
   failedPhotoKeys.value = new Set(failedPhotoKeys.value).add(fileKey)
 }
 
+function shuffle(items) {
+  const shuffled = [...items]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  return shuffled
+}
+
 function addProductToBasket(item) {
   addToBasket(item)
 }
@@ -73,7 +82,7 @@ onMounted(async () => {
     if (!response.ok) {
       throw new Error('Ошибка сервера: ${response.status}')
     }
-    products.value = await response.json()
+    products.value = shuffle(await response.json())
     brands.value = await responseBrand.json()
     categories.value = await responseCategory.json()
   } catch (e) {
@@ -410,7 +419,7 @@ onMounted(async () => {
         <ul class="footer-bottom-links">
           <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
           <li><router-link to="/soon">Условия использования</router-link></li>
-          <li><router-link to="/soon">>Политика использования cookie</router-link></li>
+          <li><router-link to="/soon">Политика использования cookie</router-link></li>
         </ul>
         <p>© 2026 Model. Все права защищены.</p>
       </div>

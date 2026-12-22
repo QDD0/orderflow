@@ -35,7 +35,7 @@ async function loadProducts() {
       throw new Error(`Ошибка загрузки товаров: ${response.status}`)
     }
 
-    items.value = await response.json()
+    items.value = shuffle(await response.json())
     failedPhotoKeys.value = new Set()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Не удалось загрузить товары'
@@ -54,6 +54,15 @@ function markPhotoUnavailable(fileKey) {
 
 function addProductToBasket(item) {
   addToBasket(item)
+}
+
+function shuffle(items) {
+  const shuffled = [...items]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  return shuffled
 }
 
 function nextSlide() {
@@ -428,7 +437,7 @@ onBeforeUnmount(() => {
         <ul class="footer-bottom-links">
           <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
           <li><router-link to="/soon">Условия использования</router-link></li>
-          <li><router-link to="/soon">>Политика использования cookie</router-link></li>
+          <li><router-link to="/soon">Политика использования cookie</router-link></li>
         </ul>
         <p>© 2026 Model. Все права защищены.</p>
       </div>
