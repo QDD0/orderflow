@@ -20,6 +20,7 @@ let selectedCoords = null
 let selectedAddress = ''
 let geocodeRequestId = 0
 let mapInstance = null
+let marker = null
 let isMounted = false
 
 function setOrderMessage(text, type) {
@@ -27,7 +28,7 @@ function setOrderMessage(text, type) {
   orderMessageType.value = type
 }
 
-function updateAddress(coords) {
+async function updateAddress(coords) {
   selectedCoords = coords
   selectedAddress = ''
 
@@ -39,76 +40,94 @@ function updateAddress(coords) {
   setOrderMessage('', '')
   isGeocoding.value = true
 
-  window.ymaps
-    .geocode(coords, { results: 1 })
-    .then(function (result) {
-      if (requestId !== geocodeRequestId) return
-
-      const object = result.geoObjects.get(0)
-
-      if (!object) {
-        address.value = 'Адрес не найден'
-        mapStatus.value = 'Попробуй выбрать другую точку на карте.'
-        selectedCoords = null
-        return
-      }
-
-      selectedAddress = object.getAddressLine()
-
-      address.value = selectedAddress || 'Адрес не найден'
-
-      if (selectedAddress) {
-        mapStatus.value = 'Адрес определён'
-        mapStatusType.value = 'success'
-      } else {
-        mapStatus.value = 'Не удалось определить адрес. Выбери другую точку.'
-        mapStatusType.value = 'error'
-        selectedCoords = null
-      }
+  try {
+    const token = import.meta.env.VITE_MAPBOX_TOKEN
+    const query = new URLSearchParams({
+      longitude: String(coords[0]),
+      latitude: String(coords[1]),
+      language: 'ru',
+      access_token: token,
     })
-    .catch(function (error) {
-      if (requestId !== geocodeRequestId) return
-      console.error('Ошибка геокодирования:', error)
+    const response = await fetch(`https://api.mapbox.com/search/geocode/v6/reverse?${query}`)
 
-      address.value = 'Не удалось определить адрес'
-      mapStatus.value = 'Проверь API-ключ и доступность геокодера.'
+    if (!response.ok) {
+      throw new Error(`Mapbox Geocoding API вернул статус ${response.status}`)
+    }
+
+    const result = await response.json()
+    if (requestId !== geocodeRequestId) return
+
+    const properties = result.features?.[0]?.properties
+    selectedAddress =
+      properties?.full_address ||
+      [properties?.name, properties?.place_formatted].filter(Boolean).join(', ')
+
+    if (!selectedAddress) {
+      address.value = 'Адрес не найден'
+      mapStatus.value = 'Попробуй выбрать другую точку на карте.'
       mapStatusType.value = 'error'
       selectedCoords = null
-    })
-    .finally(function () {
-      if (requestId === geocodeRequestId) {
-        isGeocoding.value = false
-      }
-    })
+      return
+    }
+
+    address.value = selectedAddress
+    mapStatus.value = 'Адрес определён'
+    mapStatusType.value = 'success'
+  } catch (error) {
+    if (requestId !== geocodeRequestId) return
+    console.error('Ошибка геокодирования Mapbox:', error)
+    address.value = 'Не удалось определить адрес'
+    mapStatus.value = 'Проверь токен Mapbox и доступность Geocoding API.'
+    mapStatusType.value = 'error'
+    selectedCoords = null
+  } finally {
+    if (requestId === geocodeRequestId) {
+      isGeocoding.value = false
+    }
+  }
 }
 
-function init() {
-  mapInstance = new window.ymaps.Map('map', {
-    center: [55.751244, 37.618423],
+async function init() {
+  const token = import.meta.env.VITE_MAPBOX_TOKEN
+  if (!token) {
+    throw new Error('Не задан VITE_MAPBOX_TOKEN в frontend/.env')
+  }
+
+  const [{ default: mapboxgl }] = await Promise.all([
+    import('mapbox-gl'),
+    import('mapbox-gl/dist/mapbox-gl.css'),
+  ])
+  if (!isMounted) return
+
+  const center = [37.618423, 55.751244]
+  mapInstance = new mapboxgl.Map({
+    accessToken: token,
+    container: 'map',
+    style: 'mapbox://styles/mapbox/streets-v12',
+    center,
     zoom: 12,
-    controls: ['zoomControl', 'searchControl', 'geolocationControl'],
   })
+  mapInstance.addControl(new mapboxgl.NavigationControl(), 'top-right')
 
-  const placemark = new window.ymaps.Placemark(
-    mapInstance.getCenter(),
-    {},
-    {
-      draggable: true,
-      preset: 'islands#redIcon',
-    },
-  )
+  marker = new mapboxgl.Marker({ color: '#d93025', draggable: true })
+    .setLngLat(center)
+    .addTo(mapInstance)
 
-  mapInstance.geoObjects.add(placemark)
-
-  mapInstance.events.add('click', function (event) {
-    const coords = event.get('coords')
-
-    placemark.geometry.setCoordinates(coords)
+  mapInstance.on('click', (event) => {
+    const coords = [event.lngLat.lng, event.lngLat.lat]
+    marker.setLngLat(coords)
     updateAddress(coords)
   })
 
-  placemark.events.add('dragend', function () {
-    updateAddress(placemark.geometry.getCoordinates())
+  marker.on('dragend', () => {
+    const { lng, lat } = marker.getLngLat()
+    updateAddress([lng, lat])
+  })
+
+  mapInstance.on('error', (event) => {
+    console.error('Ошибка загрузки Mapbox:', event.error)
+    mapStatus.value = 'Не удалось загрузить карту Mapbox. Проверь токен и подключение.'
+    mapStatusType.value = 'error'
   })
 }
 
@@ -125,7 +144,7 @@ function placeOrder() {
     return
   }
 
-  const [latitude, longitude] = selectedCoords
+  const [longitude, latitude] = selectedCoords
   const paymentLabels = {
     card: 'Картой',
     cash: 'Наличными',
@@ -157,43 +176,13 @@ function formatPrice(value) {
   return `${value.toLocaleString('ru-RU')} ₽`
 }
 
-async function loadYandexMaps() {
-  if (window.ymaps) {
-    return window.ymaps
-  }
-
-  const apiKey = import.meta.env.VITE_YANDEX_MAPS_API_KEY
-  if (!apiKey) {
-    throw new Error('Не задан VITE_YANDEX_MAPS_API_KEY')
-  }
-
-  await new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = `https://api-maps.yandex.ru/2.1/?apikey=${encodeURIComponent(apiKey)}&lang=ru_RU`
-    script.async = true
-    script.onload = resolve
-    script.onerror = () => reject(new Error('Не удалось загрузить API Яндекс.Карт'))
-    document.head.append(script)
-  })
-
-  if (!window.ymaps) {
-    throw new Error('API Яндекс.Карт загрузилось без объекта ymaps')
-  }
-
-  return window.ymaps
-}
-
 onMounted(async () => {
   isMounted = true
-
   try {
-    const maps = await loadYandexMaps()
-    maps.ready(() => {
-      if (isMounted) init()
-    })
+    await init()
   } catch (error) {
-    console.error('Ошибка загрузки Яндекс.Карт:', error)
-    mapStatus.value = error instanceof Error ? error.message : 'Не удалось загрузить Яндекс.Карты.'
+    console.error('Ошибка инициализации Mapbox:', error)
+    mapStatus.value = error instanceof Error ? error.message : 'Не удалось загрузить карту Mapbox.'
     mapStatusType.value = 'error'
   }
 })
@@ -201,7 +190,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   isMounted = false
   geocodeRequestId++
-  mapInstance?.destroy()
+  mapInstance?.remove()
 })
 </script>
 

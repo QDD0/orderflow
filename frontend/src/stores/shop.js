@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const FAVORITES_KEY = 'orderflow-favorites'
 const BASKET_KEY = 'orderflow-basket'
@@ -25,6 +25,10 @@ function saveItems(key, items) {
 
 export const favorites = ref(readItems(FAVORITES_KEY))
 export const basket = ref(readItems(BASKET_KEY))
+export const favoriteCount = computed(() => favorites.value.length)
+export const basketCount = computed(() =>
+  basket.value.reduce((total, item) => total + (Number(item.quantity) || 0), 0),
+)
 
 watch(favorites, (items) => saveItems(FAVORITES_KEY, items), { deep: true })
 watch(basket, (items) => saveItems(BASKET_KEY, items), { deep: true })

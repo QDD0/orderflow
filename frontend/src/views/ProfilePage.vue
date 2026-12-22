@@ -20,21 +20,21 @@
           <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
           История покупок
         </a>
-        <a href="">
+        <router-link to="/basket">
           <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
           Корзина
-        </a>
+        </router-link>
       </nav>
 
       <nav class="menu-group" aria-label="Управление">
-        <a href="">
+        <router-link to="/personal">
           <i class="fa-solid fa-users-gear" aria-hidden="true"></i>
           Управление персоналом
-        </a>
-        <a href="/create">
+        </router-link>
+        <router-link to="/create">
           <i class="fa-solid fa-cubes" aria-hidden="true"></i>
           Управление товарами
-        </a>
+        </router-link>
       </nav>
 
       <router-link to="/catalog" class="go-back">Назад</router-link>

@@ -1,6 +1,13 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { addToBasket, basketQuantity, isFavorite, toggleFavorite } from '@/stores/shop'
+import {
+  addToBasket,
+  basketCount,
+  basketQuantity,
+  favoriteCount,
+  isFavorite,
+  toggleFavorite,
+} from '@/stores/shop'
 
 const API_URL = '/api'
 
@@ -196,14 +203,26 @@ onMounted(async () => {
           </router-link>
         </li>
         <li>
-          <router-link to="/liked" class="fav-btn" aria-label="Избранное" title="Избранное">
+          <router-link
+            to="/liked"
+            class="fav-btn nav-badge-link"
+            :aria-label="`Избранное, ${favoriteCount} товаров`"
+            title="Избранное"
+          >
             <i class="fa-regular fa-heart icon-outline"></i>
             <i class="fa-solid fa-heart icon-filled"></i>
+            <span v-if="favoriteCount" class="nav-badge">{{ favoriteCount }}</span>
           </router-link>
         </li>
         <li>
-          <router-link to="/basket" class="cart-btn" aria-label="Корзина" title="Корзина">
+          <router-link
+            to="/basket"
+            class="cart-btn nav-badge-link"
+            :aria-label="`Корзина, ${basketCount} товаров`"
+            title="Корзина"
+          >
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span v-if="basketCount" class="nav-badge">{{ basketCount }}</span>
           </router-link>
         </li>
         <li>
