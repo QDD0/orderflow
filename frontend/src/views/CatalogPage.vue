@@ -5,6 +5,8 @@ import { addToBasket, basketQuantity, isFavorite, toggleFavorite } from '@/store
 const API_URL = '/api'
 
 const products = ref([])
+const brands = ref([])
+const categories = ref([])
 const loading = ref(true)
 const error = ref('')
 
@@ -34,14 +36,46 @@ function addProductToBasket(item) {
   addToBasket(item)
 }
 
+const selectedBrand = ref('')
+const selectedModel = ref('')
+const selectedCategory = ref('')
+const sortDirection = ref('')
+
+const sortedProducts = computed(() => {
+  const items = products.value.filter((product) => {
+    const matchesBrand =
+      !selectedBrand.value || String(product.brand?.idBrand) === selectedBrand.value
+    const matchesModel = !selectedModel.value || String(product.idProduct) === selectedModel.value
+    const matchesCategory =
+      !selectedCategory.value || String(product.category?.idCategory) === selectedCategory.value
+
+    return matchesBrand && matchesModel && matchesCategory
+  })
+
+  switch (sortDirection.value) {
+    case 'asc':
+      return items.sort((a, b) => Number(a.price) - Number(b.price))
+
+    case 'desc':
+      return items.sort((a, b) => Number(b.price) - Number(a.price))
+
+    default:
+      return items
+  }
+})
+
 onMounted(async () => {
   try {
     const response = await fetch(`${API_URL}/catalog`)
+    const responseBrand = await fetch(`${API_URL}/brand`)
+    const responseCategory = await fetch(`${API_URL}/category`)
 
     if (!response.ok) {
       throw new Error('Ошибка сервера: ${response.status}')
     }
     products.value = await response.json()
+    brands.value = await responseBrand.json()
+    categories.value = await responseCategory.json()
   } catch (e) {
     error.value = 'Не удалось загрузить клиентов. Проверь, запущен ли backend.'
     console.error(e)
@@ -194,64 +228,61 @@ onMounted(async () => {
         <form class="search-form" @submit.prevent>
           <div class="search-fields">
             <div class="search-field">
-              <i class="fas fa-store field-icon"></i>
-              <select id="store-type" name="store-type" aria-label="Тип магазина">
-                <option value="">Все типы</option>
-                <option value="online">Онлайн-магазин</option>
-                <option value="offline">Офлайн-магазин</option>
-              </select>
-            </div>
-
-            <div class="search-field">
               <i class="fas fa-copyright field-icon"></i>
-              <select id="brands" name="brands" aria-label="Бренд">
-                <option value="">Все бренды</option>
-                <option value="nike">Nike</option>
-                <option value="adidas">Adidas</option>
-                <option value="puma">Puma</option>
+              <select v-model="selectedBrand" id="brands" name="brands" aria-label="Бренд">
+                <option value="">Бренды</option>
+                <option v-for="brand in brands" :key="brand.idBrand" :value="String(brand.idBrand)">
+                  {{ brand.nameBrand }}
+                </option>
               </select>
             </div>
 
             <div class="search-field">
               <i class="fas fa-box field-icon"></i>
-              <select id="category" name="category" aria-label="Категория">
-                <option value="">Все категории</option>
-                <option value="shoes">Обувь</option>
-                <option value="clothes">Одежда</option>
-                <option value="accessories">Аксессуары</option>
+              <select
+                v-model="selectedCategory"
+                id="category"
+                name="category"
+                aria-label="Категория"
+              >
+                <option value="">Категории</option>
+                <option
+                  v-for="category in categories"
+                  :key="category.idCategory"
+                  :value="String(category.idCategory)"
+                >
+                  {{ category.nameCategory }}
+                </option>
               </select>
             </div>
 
             <div class="search-field">
-              <i class="fas fa-location-dot field-icon"></i>
-              <select id="city" name="city" aria-label="Город">
-                <option value="">Любой город</option>
-                <option value="msc">Москва</option>
-                <option value="sch">Сочи</option>
-                <option value="spb">Питер</option>
-                <option value="rs">Ростов</option>
+              <i class="fas fa-ruble-sign field-icon"></i>
+              <select v-model="sortDirection" id="price-sort" aria-label="Сортировка по цене">
+                <option value="">Без сортировки</option>
+                <option value="asc">По возрастанию</option>
+                <option value="desc">По убыванию</option>
               </select>
             </div>
-
-            <button type="submit" class="search-button">
-              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-              <span>Найти</span>
-            </button>
           </div>
         </form>
       </div>
     </section>
 
-    <section>
+    <section id="container-items">
       <p v-if="loading" class="catalog-status">Загрузка...</p>
 
       <p v-else-if="error" class="catalog-status error">{{ error }}</p>
 
       <p v-else-if="products.length === 0" class="catalog-status">Товаров нет</p>
 
+      <p v-else-if="sortedProducts.length === 0" class="catalog-status">
+        По выбранным фильтрам товаров нет
+      </p>
+
       <div v-else class="catalog-grid" style="padding-top: 5%">
         <router-link
-          v-for="item in products"
+          v-for="item in sortedProducts"
           :key="item.idProduct"
           :to="`catalog/product/${item.idProduct}`"
           class="item-link"
