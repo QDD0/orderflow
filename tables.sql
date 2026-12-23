@@ -10,6 +10,7 @@ CREATE TABLE client
     phone         VARCHAR(20) UNIQUE,
     role          VARCHAR(30)  NOT NULL DEFAULT 'ROLE_USER'
         CHECK (role IN ('ROLE_USER', 'ROLE_ADMIN')),
+    enabled       BOOLEAN      NOT NULL DEFAULT true,
 
     avatar_key    TEXT,
 
