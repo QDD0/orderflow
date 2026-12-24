@@ -33,7 +33,7 @@ public class RegisterService {
         Client client = new Client();
         client.setFirstName(request.firstName().trim());
         client.setLastName(request.lastName().trim());
-        client.setSurname(request.surname());
+        client.setSurname(request.surname() == null ? null : request.surname().trim());
         client.setEmail(email);
         client.setPasswordHash(passwordEncoder.encode(request.password()));
         client.setPhone(request.phone());

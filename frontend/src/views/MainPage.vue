@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
           </router-link>
         </li>
         <li>
-          <router-link to="/auth" class="login">войти</router-link>
+          <router-link to="/auth/login" class="login">войти</router-link>
         </li>
       </ul>
     </nav>
