@@ -6,6 +6,7 @@ import {
   basketQuantity,
   favoriteCount,
   isFavorite,
+  isLoggedIn,
   toggleFavorite,
 } from '@/stores/shop'
 
@@ -34,7 +35,6 @@ const filteredItems = computed(() => {
 async function loadProducts() {
   loading.value = true
   error.value = ''
-
   try {
     const response = await fetch(`${API_URL}/catalog`)
 
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
             <span v-if="basketCount" class="nav-badge">{{ basketCount }}</span>
           </router-link>
         </li>
-        <li>
+        <li v-if="!isLoggedIn">
           <router-link to="/auth/login" class="login">войти</router-link>
         </li>
       </ul>

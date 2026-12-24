@@ -6,6 +6,7 @@ import {
   basketQuantity,
   favoriteCount,
   isFavorite,
+  isLoggedIn,
   toggleFavorite,
 } from '@/stores/shop'
 
@@ -225,7 +226,7 @@ onMounted(async () => {
             <span v-if="basketCount" class="nav-badge">{{ basketCount }}</span>
           </router-link>
         </li>
-        <li>
+        <li v-if="!isLoggedIn">
           <router-link to="/auth/login" class="login">войти</router-link>
         </li>
       </ul>

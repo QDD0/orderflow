@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { mergeBasketForUser, setAuthenticated } from '@/stores/shop'
 
 const router = useRouter()
 const API_URL = '/api/auth/register'
@@ -35,6 +36,8 @@ async function onSubmit() {
     if (!result.token) throw new Error('Сервер не вернул токен авторизации')
 
     window.localStorage.setItem('token', result.token)
+    mergeBasketForUser(result.email)
+    setAuthenticated(true)
     await router.push('/')
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Не удалось войти'
@@ -185,9 +188,11 @@ function onPhoneInput(e) {
   const digits = e.target.value.replace(/\D/g, '')
   if (!digits) {
     phone.value = ''
+    credentials.value.phone = ''
     return
   }
   phone.value = formatPhone(digits)
+  credentials.value.phone = phone.value
 }
 
 function onPhoneFocus() {

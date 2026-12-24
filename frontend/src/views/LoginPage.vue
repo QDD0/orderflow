@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import router from '@/router/index.js'
+import { mergeBasketForUser, setAuthenticated } from '@/stores/shop'
 
 const API_URL = '/api/auth/login'
 
@@ -78,6 +79,8 @@ async function onSubmit() {
     if (!result.token) throw new Error('Сервер не вернул токен авторизации')
 
     window.localStorage.setItem('token', result.token)
+    mergeBasketForUser(result.email)
+    setAuthenticated(true)
     await router.push('/')
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Не удалось войти'

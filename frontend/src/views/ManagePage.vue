@@ -4,6 +4,7 @@ import { ref, onMounted, computed } from 'vue'
 const API_URL = '/api'
 const loading = ref(true)
 const error = ref('')
+const productsError = ref('')
 
 const selectedPhotos = ref([])
 const photoPreviews = ref([])
@@ -56,9 +57,22 @@ function photoUrl(fileKey) {
   return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
 }
 
+function apiFetch(url, options = {}) {
+  const token = window.localStorage.getItem('token')
+
+  return fetch(url, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+}
+
 async function loadProducts() {
+  productsError.value = ''
   try {
-    const response = await fetch(`${API_URL}/create`)
+    const response = await apiFetch(`${API_URL}/create`)
 
     if (!response.ok) {
       throw new Error(`Ошибка: ${response.status}`)
@@ -66,13 +80,18 @@ async function loadProducts() {
 
     products.value = await response.json()
   } catch (err) {
-    console.error(err)
+    productsError.value =
+      err instanceof Error
+        ? `Не удалось загрузить товары: ${err.message}`
+        : 'Не удалось загрузить товары'
+  } finally {
+    loading.value = false
   }
 }
 
 async function loadBrands() {
   try {
-    const response = await fetch(`${API_URL}/brand`)
+    const response = await apiFetch(`${API_URL}/brand`)
 
     if (!response.ok) throw new Error(response.status)
 
@@ -86,7 +105,7 @@ async function loadBrands() {
 
 async function loadCategories() {
   try {
-    const response = await fetch(`${API_URL}/category`)
+    const response = await apiFetch(`${API_URL}/category`)
 
     if (!response.ok) throw new Error(response.status)
 
@@ -151,7 +170,7 @@ async function uploadPhoto(file) {
   const formData = new FormData()
   formData.append('file', file)
 
-  const response = await fetch(`${API_URL}/files/upload`, {
+  const response = await apiFetch(`${API_URL}/files/upload`, {
     method: 'POST',
     body: formData,
   })
@@ -198,7 +217,7 @@ async function createProduct() {
       photos: photoKeys,
     }
 
-    const response = await fetch(`${API_URL}/create`, {
+    const response = await apiFetch(`${API_URL}/create`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -266,7 +285,7 @@ async function updateProduct() {
       ...(photoKeys ? { photos: photoKeys } : {}),
     }
 
-    const response = await fetch(`${API_URL}/create/${editingProductId.value}`, {
+    const response = await apiFetch(`${API_URL}/create/${editingProductId.value}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -298,7 +317,7 @@ async function updateProduct() {
 }
 
 async function createBrand() {
-  const response = await fetch(`${API_URL}/brand`, {
+  const response = await apiFetch(`${API_URL}/brand`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -320,7 +339,7 @@ async function createBrand() {
 }
 
 async function createCategory() {
-  const response = await fetch(`${API_URL}/category`, {
+  const response = await apiFetch(`${API_URL}/category`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -345,7 +364,7 @@ async function createCategory() {
 async function deleteProduct(id) {
   productActionError.value = ''
   try {
-    const response = await fetch(`${API_URL}/create/${id}`, {
+    const response = await apiFetch(`${API_URL}/create/${id}`, {
       method: 'DELETE',
     })
 
@@ -363,7 +382,7 @@ async function deleteProduct(id) {
 async function restoreProduct(id) {
   productActionError.value = ''
   try {
-    const response = await fetch(`${API_URL}/create/${id}/restore`, {
+    const response = await apiFetch(`${API_URL}/create/${id}/restore`, {
       method: 'PUT',
     })
 
@@ -540,6 +559,11 @@ onMounted(() => {
     </dialog>
 
     <section class="create-page__products">
+      <p v-if="productsError" class="create-page__error" role="alert">
+        {{ productsError }}
+      </p>
+      <p v-else-if="loading">Загрузка товаров...</p>
+      <p v-else-if="visibleProducts.length === 0">Товары не найдены.</p>
       <p v-if="productActionError" class="create-page__error" role="alert">
         {{ productActionError }}
       </p>

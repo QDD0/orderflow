@@ -20,8 +20,8 @@
 
   max-width: 1440px;
   margin: 0 auto;
-  padding: 40px 32px 60px;
-  min-height: 100vh;
+  padding: 40px 32px 40px;
+  min-height: calc(100vh - 180px);
   color: var(--text);
   font-family: 'Segoe UI', Roboto, Arial, sans-serif;
   line-height: 1.5;
@@ -430,7 +430,11 @@
     padding: 24px 16px 40px;
   }
 
-  .basket {
+  .footer {
+  margin-top: 24px;
+}
+
+.basket {
     grid-template-columns: 1fr;
   }
 

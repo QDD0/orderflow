@@ -1,433 +1,3 @@
-/** {*/
-/*  box-sizing: border-box;*/
-/*}*/
-
-/*.auth-page {*/
-/*  position: relative;*/
-/*  z-index: 1;*/
-/*  width: 100%;*/
-/*  min-height: 100vh;*/
-/*  min-height: 100svh;*/
-/*  color-scheme: light dark;*/
-/*  background: transparent;*/
-/*  font-family: "Segoe UI", sans-serif;*/
-/*  overflow: hidden;*/
-
-/*  --bg: #f4f4fa;*/
-/*  --text: #14141c;*/
-/*  --text-muted: #6b7280;*/
-/*  --label: #4b5563;*/
-
-/*  --accent: #7c3aed;*/
-/*  --accent-2: #d946ef;*/
-
-/*  --input-bg: #ffffff;*/
-/*  --input-border: #e4e4f0;*/
-/*  --input-border-hover: #d6d6e8;*/
-/*  --input-text: #14141c;*/
-/*  --placeholder: #a6a6bb;*/
-/*  --focus-ring: rgba(168, 85, 247, 0.14);*/
-
-/*  --card-bg: rgba(255, 255, 255, 0.72);*/
-/*  --card-border: rgba(255, 255, 255, 0.9);*/
-/*  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);*/
-/*  --card-shadow: 0 24px 60px rgba(76, 50, 140, 0.13), 0 2px 8px rgba(76, 50, 140, 0.06);*/
-
-/*  --glow: radial-gradient(*/
-/*    circle,*/
-/*    rgba(168, 85, 247, 0.22),*/
-/*    rgba(217, 70, 239, 0.1) 45%,*/
-/*    transparent 68%*/
-/*  );*/
-
-/*  --btn-shadow: 0 8px 20px rgba(168, 85, 247, 0.28);*/
-/*  --btn-shadow-hover: 0 12px 28px rgba(168, 85, 247, 0.36);*/
-
-/*  --autofill-bg: #ffffff;*/
-/*  --autofill-text: #14141c;*/
-/*}*/
-
-/*@media (prefers-color-scheme: dark) {*/
-/*  .auth-page {*/
-/*    --bg: #050505;*/
-/*    --text: #ffffff;*/
-/*    --text-muted: #999999;*/
-/*    --label: #cccccc;*/
-
-/*    --accent: #c65aff;*/
-/*    --accent-2: #e000ff;*/
-
-/*    --input-bg: rgba(255, 255, 255, 0.06);*/
-/*    --input-border: rgba(255, 255, 255, 0.13);*/
-/*    --input-border-hover: rgba(255, 255, 255, 0.24);*/
-/*    --input-text: #ffffff;*/
-/*    --placeholder: #666666;*/
-/*    --focus-ring: rgba(208, 0, 255, 0.2);*/
-
-/*    --card-bg: rgba(15, 15, 20, 0.72);*/
-/*    --card-border: rgba(255, 255, 255, 0.12);*/
-/*    --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);*/
-/*    --card-shadow: 0 20px 70px rgba(0, 0, 0, 0.5);*/
-
-/*    --glow: radial-gradient(*/
-/*      circle,*/
-/*      rgba(160, 0, 255, 0.18),*/
-/*      rgba(224, 0, 255, 0.08) 45%,*/
-/*      transparent 68%*/
-/*    );*/
-
-/*    --btn-shadow: 0 8px 20px rgba(208, 0, 255, 0.3);*/
-/*    --btn-shadow-hover: 0 12px 28px rgba(208, 0, 255, 0.42);*/
-
-/*    --autofill-bg: #14141c;*/
-/*    --autofill-text: #ffffff;*/
-/*  }*/
-/*}*/
-
-/*#your-element-selector {*/
-/*  position: fixed;*/
-/*  inset: 0;*/
-/*  z-index: 0;*/
-/*}*/
-
-/*.login-wrapper {*/
-/*  position: relative;*/
-/*  z-index: 1;*/
-/*  width: 100%;*/
-/*  min-height: 100vh;*/
-/*  min-height: 100svh;*/
-/*  display: flex;*/
-/*  align-items: center;*/
-/*  justify-content: center;*/
-/*  padding: 20px;*/
-/*}*/
-
-/*.login-wrapper::before {*/
-/*  content: "";*/
-/*  position: absolute;*/
-/*  width: 640px;*/
-/*  height: 640px;*/
-/*  max-width: 140vw;*/
-/*  max-height: 140vw;*/
-/*  border-radius: 50%;*/
-/*  background: var(--glow);*/
-/*  filter: blur(30px);*/
-/*  pointer-events: none;*/
-/*  z-index: 0;*/
-/*  transition: background 0.4s ease;*/
-/*}*/
-
-/*.login-card {*/
-/*  position: relative;*/
-/*  z-index: 1;*/
-/*  width: 100%;*/
-/*  max-width: 400px;*/
-/*  padding: 42px 36px;*/
-/*  border-radius: 20px;*/
-
-/*  background: var(--card-bg);*/
-/*  backdrop-filter: blur(24px) saturate(160%);*/
-/*  -webkit-backdrop-filter: blur(24px) saturate(160%);*/
-
-/*  border: 1px solid var(--card-border);*/
-/*  box-shadow: var(--card-inset), var(--card-shadow);*/
-
-/*  color: var(--text);*/
-/*  animation: appear 0.8s ease;*/
-/*  transition: background-color 0.4s ease,*/
-/*  border-color 0.4s ease,*/
-/*  box-shadow 0.4s ease,*/
-/*  color 0.4s ease;*/
-/*}*/
-
-/*@keyframes appear {*/
-/*  from {*/
-/*    opacity: 0;*/
-/*    transform: translateY(25px);*/
-/*  }*/
-/*  to {*/
-/*    opacity: 1;*/
-/*    transform: translateY(0);*/
-/*  }*/
-/*}*/
-
-/*.logo {*/
-/*  text-align: center;*/
-/*  font-size: 30px;*/
-/*  font-weight: 700;*/
-/*  letter-spacing: 2px;*/
-/*  margin-bottom: 10px;*/
-/*  color: var(--text);*/
-/*  transition: color 0.4s ease;*/
-/*}*/
-
-/*.logo span {*/
-/*  background: linear-gradient(135deg, var(--accent), var(--accent-2));*/
-/*  -webkit-background-clip: text;*/
-/*  background-clip: text;*/
-/*  color: transparent;*/
-/*}*/
-
-/*.subtitle {*/
-/*  text-align: center;*/
-/*  color: var(--text-muted);*/
-/*  font-size: 14px;*/
-/*  margin-bottom: 35px;*/
-/*  transition: color 0.4s ease;*/
-/*}*/
-
-/*.input-group {*/
-/*  margin-bottom: 22px;*/
-/*}*/
-
-/*.input-group label {*/
-/*  display: block;*/
-/*  font-size: 13px;*/
-/*  font-weight: 600;*/
-/*  color: var(--label);*/
-/*  margin-bottom: 9px;*/
-/*  transition: color 0.4s ease;*/
-/*}*/
-
-/*.input-group input {*/
-/*  width: 100%;*/
-/*  padding: 14px 15px;*/
-/*  border-radius: 10px;*/
-/*  outline: none;*/
-
-/*  background: var(--input-bg);*/
-/*  border: 1px solid var(--input-border);*/
-
-/*  color: var(--input-text);*/
-/*  font-size: 14px;*/
-/*  caret-color: var(--accent);*/
-/*  transition: background-color 0.3s ease,*/
-/*  border-color 0.3s ease,*/
-/*  box-shadow 0.3s ease,*/
-/*  color 0.4s ease;*/
-/*}*/
-
-/*.input-group input:hover {*/
-/*  border-color: var(--input-border-hover);*/
-/*}*/
-
-/*.input-group input:focus {*/
-/*  border-color: var(--accent);*/
-/*  box-shadow: 0 0 0 4px var(--focus-ring);*/
-/*}*/
-
-/*.input-group input::placeholder {*/
-/*  color: var(--placeholder);*/
-/*}*/
-
-/*.input-group input:-webkit-autofill,*/
-/*.input-group input:-webkit-autofill:hover,*/
-/*.input-group input:-webkit-autofill:focus {*/
-/*  -webkit-text-fill-color: var(--autofill-text);*/
-/*  -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg) inset;*/
-/*  box-shadow: 0 0 0 1000px var(--autofill-bg) inset;*/
-/*  transition: background-color 9999s ease-out;*/
-/*}*/
-
-/*.forgot {*/
-/*  display: block;*/
-/*  text-align: right;*/
-/*  color: var(--accent);*/
-/*  font-size: 12px;*/
-/*  font-weight: 600;*/
-/*  text-decoration: none;*/
-/*  margin-top: -10px;*/
-/*  margin-bottom: 25px;*/
-/*  transition: color 0.25s;*/
-/*}*/
-
-/*.forgot:hover {*/
-/*  color: var(--accent-2);*/
-/*}*/
-
-/*.login-btn {*/
-/*  width: 100%;*/
-/*  padding: 14px;*/
-/*  border: none;*/
-/*  border-radius: 10px;*/
-
-/*  background: linear-gradient(135deg, var(--accent), var(--accent-2));*/
-/*  color: #ffffff;*/
-
-/*  font-size: 15px;*/
-/*  font-weight: 600;*/
-/*  cursor: pointer;*/
-/*  box-shadow: var(--btn-shadow);*/
-/*  transition: transform 0.3s,*/
-/*  box-shadow 0.3s,*/
-/*  filter 0.3s;*/
-/*}*/
-
-/*.login-btn:hover {*/
-/*  transform: translateY(-2px);*/
-/*  filter: saturate(110%);*/
-/*  box-shadow: var(--btn-shadow-hover);*/
-/*}*/
-
-/*.login-btn:active {*/
-/*  transform: translateY(0);*/
-/*}*/
-
-/*.register {*/
-/*  text-align: center;*/
-/*  color: var(--text-muted);*/
-/*  font-size: 13px;*/
-/*  margin-top: 25px;*/
-/*  transition: color 0.4s ease;*/
-/*}*/
-
-/*.register a {*/
-/*  color: var(--accent);*/
-/*  text-decoration: none;*/
-/*  font-weight: 600;*/
-/*  transition: color 0.25s;*/
-/*}*/
-
-/*.register a:hover {*/
-/*  color: var(--accent-2);*/
-/*}*/
-
-/*.back {*/
-/*  text-align: center;*/
-/*  color: var(--text-muted);*/
-/*  font-size: 13px;*/
-/*  margin-top: 15px;*/
-/*  transition: color 0.4s ease;*/
-/*}*/
-
-/*.back a {*/
-/*  color: var(--accent);*/
-/*  text-decoration: none;*/
-/*  font-weight: 600;*/
-/*  transition: color 0.25s;*/
-/*}*/
-
-/*.back a:hover {*/
-/*  color: var(--accent-2);*/
-/*}*/
-
-/*@media (max-width: 480px) {*/
-/*  .login-wrapper {*/
-/*    padding: 16px;*/
-/*  }*/
-
-/*  .login-card {*/
-/*    padding: 32px 22px;*/
-/*  }*/
-
-/*  .subtitle {*/
-/*    margin-bottom: 28px;*/
-/*  }*/
-/*}*/
-
-/*@media (max-height: 620px) {*/
-/*  .login-wrapper {*/
-/*    align-items: flex-start;*/
-/*  }*/
-
-/*  .login-card {*/
-/*    margin: 16px 0;*/
-/*  }*/
-/*}*/
-
-/*!* ================= Разделитель ================= *!*/
-/*.divider {*/
-/*  display: flex;*/
-/*  align-items: center;*/
-/*  gap: 14px;*/
-/*  margin: 22px 0 18px;*/
-/*  color: var(--text-muted);*/
-/*  font-size: 12px;*/
-/*  font-weight: 600;*/
-/*  letter-spacing: 0.5px;*/
-/*  text-transform: uppercase;*/
-/*  transition: color 0.4s ease;*/
-/*}*/
-
-/*.divider::before,*/
-/*.divider::after {*/
-/*  content: "";*/
-/*  flex: 1;*/
-/*  height: 1px;*/
-/*  background: var(--input-border);*/
-/*  transition: background-color 0.4s ease;*/
-/*}*/
-
-/*!* ================= Кнопка Google ================= *!*/
-/*.google-btn {*/
-/*  width: 100%;*/
-/*  padding: 13px 16px;*/
-/*  border-radius: 10px;*/
-/*  cursor: pointer;*/
-
-/*  display: flex;*/
-/*  align-items: center;*/
-/*  justify-content: center;*/
-/*  gap: 12px;*/
-
-/*  font-family: inherit;*/
-/*  font-size: 14px;*/
-/*  font-weight: 600;*/
-/*  letter-spacing: 0.2px;*/
-/*  color: var(--text);*/
-
-/*  background: var(--input-bg);*/
-/*  border: 1px solid var(--input-border);*/
-/*  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);*/
-
-/*  transition: background-color 0.25s ease,*/
-/*  border-color 0.25s ease,*/
-/*  box-shadow 0.25s ease,*/
-/*  transform 0.25s ease,*/
-/*  color 0.4s ease;*/
-/*}*/
-
-/*.google-btn:hover {*/
-/*  border-color: var(--input-border-hover);*/
-/*  transform: translateY(-1px);*/
-/*  box-shadow: 0 6px 16px rgba(76, 50, 140, 0.10);*/
-/*}*/
-
-/*.google-btn:active {*/
-/*  transform: translateY(0);*/
-/*  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);*/
-/*}*/
-
-/*.google-btn:focus-visible {*/
-/*  outline: none;*/
-/*  border-color: var(--accent);*/
-/*  box-shadow: 0 0 0 4px var(--focus-ring);*/
-/*}*/
-
-/*.google-icon {*/
-/*  width: 18px;*/
-/*  height: 18px;*/
-/*  flex-shrink: 0;*/
-/*}*/
-
-/*@media (prefers-color-scheme: dark) {*/
-/*  .google-btn {*/
-/*    background: rgba(255, 255, 255, 0.08);*/
-/*    border-color: rgba(255, 255, 255, 0.16);*/
-/*    box-shadow: none;*/
-/*  }*/
-
-/*  .google-btn:hover {*/
-/*    background: rgba(255, 255, 255, 0.12);*/
-/*    border-color: rgba(255, 255, 255, 0.28);*/
-/*    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);*/
-/*  }*/
-/*}*/
-
-
-/* ============================================================
-   Базовый сброс и фон
-   ============================================================ */
 * {
   box-sizing: border-box;
 }
@@ -452,9 +22,6 @@ body {
   }
 }
 
-/* ============================================================
-   Страница: тема, переменные
-   ============================================================ */
 .auth-page {
   position: relative;
   z-index: 1;
@@ -470,33 +37,27 @@ body {
   --text: #14141c;
   --text-muted: #6b7280;
   --label: #4b5563;
-
   --accent: #7c3aed;
   --accent-2: #d946ef;
-
   --input-bg: #ffffff;
   --input-border: #e4e4f0;
   --input-border-hover: #d6d6e8;
   --input-text: #14141c;
   --placeholder: #a6a6bb;
   --focus-ring: rgba(168, 85, 247, 0.14);
-
   --card-bg: rgba(255, 255, 255, 0.72);
   --card-border: rgba(255, 255, 255, 0.9);
   --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --card-shadow: 0 24px 60px rgba(76, 50, 140, 0.13),
   0 2px 8px rgba(76, 50, 140, 0.06);
-
   --glow: radial-gradient(
     circle,
     rgba(168, 85, 247, 0.22),
     rgba(217, 70, 239, 0.1) 45%,
     transparent 68%
   );
-
   --btn-shadow: 0 8px 20px rgba(168, 85, 247, 0.28);
   --btn-shadow-hover: 0 12px 28px rgba(168, 85, 247, 0.36);
-
   --autofill-bg: #ffffff;
   --autofill-text: #14141c;
 }
@@ -507,49 +68,37 @@ body {
     --text: #ffffff;
     --text-muted: #999999;
     --label: #cccccc;
-
     --accent: #c65aff;
     --accent-2: #e000ff;
-
     --input-bg: rgba(255, 255, 255, 0.06);
     --input-border: rgba(255, 255, 255, 0.13);
     --input-border-hover: rgba(255, 255, 255, 0.24);
     --input-text: #ffffff;
     --placeholder: #666666;
     --focus-ring: rgba(208, 0, 255, 0.2);
-
     --card-bg: rgba(15, 15, 20, 0.72);
     --card-border: rgba(255, 255, 255, 0.12);
     --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --card-shadow: 0 20px 70px rgba(0, 0, 0, 0.5);
-
     --glow: radial-gradient(
       circle,
       rgba(160, 0, 255, 0.18),
       rgba(224, 0, 255, 0.08) 45%,
       transparent 68%
     );
-
     --btn-shadow: 0 8px 20px rgba(208, 0, 255, 0.3);
     --btn-shadow-hover: 0 12px 28px rgba(208, 0, 255, 0.42);
-
     --autofill-bg: #14141c;
     --autofill-text: #ffffff;
   }
 }
 
-/* ============================================================
-   Фон Vanta
-   ============================================================ */
 #your-element-selector {
   position: fixed;
   inset: 0;
   z-index: 0;
 }
 
-/* ============================================================
-   Обёртка и карточка
-   ============================================================ */
 .login-wrapper {
   position: relative;
   z-index: 1;
@@ -584,14 +133,11 @@ body {
   max-width: 420px;
   padding: 38px 36px;
   border-radius: 20px;
-
   background: var(--card-bg);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
-
   border: 1px solid var(--card-border);
   box-shadow: var(--card-inset), var(--card-shadow);
-
   color: var(--text);
   animation: appear 0.8s ease;
   transition: background-color 0.4s ease,
@@ -611,9 +157,6 @@ body {
   }
 }
 
-/* ============================================================
-   Логотип и подзаголовок
-   ============================================================ */
 .logo {
   text-align: center;
   font-size: 30px;
@@ -639,9 +182,6 @@ body {
   transition: color 0.4s ease;
 }
 
-/* ============================================================
-   Поля ввода (общее)
-   ============================================================ */
 .input-group {
   margin-bottom: 20px;
 }
@@ -660,10 +200,8 @@ body {
   padding: 14px 15px;
   border-radius: 10px;
   outline: none;
-
   background: var(--input-bg);
   border: 1px solid var(--input-border);
-
   color: var(--input-text);
   font-size: 14px;
   font-family: inherit;
@@ -696,9 +234,6 @@ body {
   transition: background-color 9999s ease-out;
 }
 
-/* ============================================================
-   Страница входа: «Забыли пароль?»
-   ============================================================ */
 .forgot {
   display: block;
   text-align: right;
@@ -715,9 +250,6 @@ body {
   color: var(--accent-2);
 }
 
-/* ============================================================
-   Страница регистрации: ФИО в сетке
-   ============================================================ */
 .name-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -728,9 +260,6 @@ body {
   grid-column: 1 / -1;
 }
 
-/* ============================================================
-   Страница регистрации: загрузка аватара
-   ============================================================ */
 .avatar-field {
   display: flex;
   flex-direction: column;
@@ -748,11 +277,9 @@ body {
   place-items: center;
   cursor: pointer;
   overflow: hidden;
-
   background: var(--input-bg);
   border: 1px dashed var(--input-border-hover);
   color: var(--text-muted);
-
   transition: border-color 0.3s ease,
   box-shadow 0.3s ease,
   background-color 0.4s ease,
@@ -834,9 +361,6 @@ body {
   color: var(--accent-2);
 }
 
-/* ============================================================
-   Пароль с «глазом» (может использоваться на обеих страницах)
-   ============================================================ */
 .password-wrap {
   position: relative;
 }
@@ -854,7 +378,6 @@ body {
   height: 36px;
   display: grid;
   place-items: center;
-
   border: none;
   background: none;
   border-radius: 8px;
@@ -889,18 +412,13 @@ body {
   display: block;
 }
 
-/* ============================================================
-   Основная кнопка (Войти / Зарегистрироваться)
-   ============================================================ */
 .login-btn {
   width: 100%;
   padding: 14px;
   border: none;
   border-radius: 10px;
-
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   color: #ffffff;
-
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -929,9 +447,6 @@ body {
   box-shadow: var(--btn-shadow);
 }
 
-/* ============================================================
-   Сообщение об ошибке
-   ============================================================ */
 .error-message {
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -952,9 +467,6 @@ body {
   }
 }
 
-/* ============================================================
-   Разделитель «или»
-   ============================================================ */
 .divider {
   display: flex;
   align-items: center;
@@ -977,30 +489,23 @@ body {
   transition: background-color 0.4s ease;
 }
 
-/* ============================================================
-   Кнопка «Продолжить с Google»
-   ============================================================ */
 .google-btn {
   width: 100%;
   padding: 13px 16px;
   border-radius: 10px;
   cursor: pointer;
-
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.2px;
   color: var(--text);
-
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-
   transition: background-color 0.25s ease,
   border-color 0.25s ease,
   box-shadow 0.25s ease,
@@ -1045,9 +550,6 @@ body {
   }
 }
 
-/* ============================================================
-   Нижние ссылки
-   ============================================================ */
 .register {
   text-align: center;
   color: var(--text-muted);
@@ -1077,22 +579,16 @@ body {
   color: var(--accent-2);
 }
 
-/* ============================================================
-   Адаптив
-   ============================================================ */
 @media (max-width: 480px) {
   .login-wrapper {
     padding: 16px;
   }
-
   .login-card {
     padding: 30px 22px;
   }
-
   .subtitle {
     margin-bottom: 24px;
   }
-
   .name-grid {
     column-gap: 10px;
   }

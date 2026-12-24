@@ -36,6 +36,10 @@ public class ClientDetails implements UserDetails {
         return client.getRole();
     }
 
+    public Client getClient() {
+        return client;
+    }
+
     @Override
     public boolean isAccountNonExpired() {
         return true;
