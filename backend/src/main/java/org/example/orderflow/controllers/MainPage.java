@@ -23,4 +23,9 @@ public class MainPage {
     public List<Product> productList() {
         return productServices.findActiveProducts();
     }
+
+    @GetMapping("/soon")
+    public void soon() {
+
+    }
 }

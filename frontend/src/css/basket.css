@@ -206,25 +206,42 @@ input {
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: 16px;
+  background: #fff;
+  transition: border-color 0.2s ease,
+  box-shadow 0.2s ease;
+}
+
+.basket-product:hover {
+  border-color: #d6d6d6;
+  box-shadow: 0 6px 20px rgba(25, 35, 50, 0.07);
 }
 
 .basket-product-image {
+  position: relative;
   display: grid;
   place-items: center;
   width: 72px;
   height: 72px;
   flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid #f2f3f5;
   border-radius: 14px;
-  background: #f2f3f5;
+  background: #fff;
   color: #555;
   font-size: 24px;
 }
 
 .basket-product-image img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   padding: 6px;
   object-fit: contain;
+  object-position: center;
 }
 
 .basket-product-info {
@@ -244,6 +261,12 @@ input {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.basket-product-actions button:hover {
+  color: white;
+  background: black;
+  border-color: #aaa;
 }
 
 .basket-product-actions button {
@@ -355,11 +378,10 @@ input {
   font-size: 12px;
   font-weight: 600;
   text-align: center;
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.2s ease,
+  background 0.2s ease,
+  color 0.2s ease,
+  box-shadow 0.2s ease;
 }
 
 .btn-checkbox span i {
@@ -499,5 +521,40 @@ input {
   .basket-product-actions {
     width: 100%;
     justify-content: flex-end;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 20px 12px 32px;
+  }
+
+  .basket-items,
+  .order-summary {
+    padding: 20px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .basket-product {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .basket-product-image {
+    width: 58px;
+    height: 58px;
+  }
+
+  .basket-product-info {
+    flex-basis: calc(100% - 74px);
+  }
+
+  .basket-product-actions {
+    justify-content: flex-start;
   }
 }

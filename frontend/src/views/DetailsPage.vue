@@ -3,8 +3,11 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   addToBasket,
+  basketCount,
   basketQuantity,
+  favoriteCount,
   isFavorite as isProductFavorite,
+  isLoggedIn,
   toggleFavorite as toggleProductFavorite,
 } from '@/stores/shop'
 
@@ -200,18 +203,30 @@ onMounted(() => {
           </router-link>
         </li>
         <li>
-          <router-link to="/liked" class="fav-btn" aria-label="Избранное" title="Избранное">
+          <router-link
+            to="/liked"
+            class="fav-btn nav-badge-link"
+            :aria-label="`Избранное, ${favoriteCount} товаров`"
+            title="Избранное"
+          >
             <i class="fa-regular fa-heart icon-outline"></i>
             <i class="fa-solid fa-heart icon-filled"></i>
+            <span v-if="favoriteCount" class="nav-badge">{{ favoriteCount }}</span>
           </router-link>
         </li>
         <li>
-          <router-link to="/basket" class="cart-btn" aria-label="Корзина" title="Корзина">
+          <router-link
+            to="/basket"
+            class="cart-btn nav-badge-link"
+            :aria-label="`Корзина, ${basketCount} товаров`"
+            title="Корзина"
+          >
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span v-if="basketCount" class="nav-badge">{{ basketCount }}</span>
           </router-link>
         </li>
-        <li>
-          <router-link to="/auth" class="login">войти</router-link>
+        <li v-if="!isLoggedIn">
+          <router-link to="/auth/login" class="login">войти</router-link>
         </li>
       </ul>
     </nav>
@@ -332,32 +347,34 @@ onMounted(() => {
             инновационные решения, которые меняют жизнь людей к лучшему.
           </p>
           <div class="social-links">
-            <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
-            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
-            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://facebook.com" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://x.com" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="https://instagram.com" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="https://linkedin.com" class="social-icon"
+              ><i class="fab fa-linkedin-in"></i
+            ></a>
           </div>
         </div>
 
         <div class="col-lg-2 col-md-6 footer-section">
           <h5>Быстрые ссылки</h5>
           <ul class="footer-links">
-            <li><a href="#">О нас</a></li>
-            <li><a href="#">Услуги</a></li>
-            <li><a href="#">Продукты</a></li>
-            <li><a href="#">Контакты</a></li>
-            <li><a href="#">Вакансии</a></li>
+            <li><router-link to="/soon">О нас</router-link></li>
+            <li><router-link to="/soon">Услуги</router-link></li>
+            <li><router-link to="/soon">Продукты</router-link></li>
+            <li><router-link to="/soon">Контакты</router-link></li>
+            <li><router-link to="/soon">Вакансии</router-link></li>
           </ul>
         </div>
 
         <div class="col-lg-2 col-md-6 footer-section">
           <h5>Поддержка</h5>
           <ul class="footer-links">
-            <li><a href="#">Частые вопросы</a></li>
-            <li><a href="#">Справочный центр</a></li>
-            <li><a href="#">Политика конфиденциальности</a></li>
-            <li><a href="#">Условия использования</a></li>
-            <li><a href="#">Связаться с поддержкой</a></li>
+            <li><router-link to="/soon">Частые вопросы</router-link></li>
+            <li><router-link to="/soon">Справочный центр</router-link></li>
+            <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
+            <li><router-link to="/soon">Условия использования</router-link></li>
+            <li><router-link to="/soon">Связаться с поддержкой</router-link></li>
           </ul>
         </div>
 
@@ -378,9 +395,9 @@ onMounted(() => {
 
       <div class="footer-bottom">
         <ul class="footer-bottom-links">
-          <li><a href="#">Политика конфиденциальности</a></li>
-          <li><a href="#">Условия использования</a></li>
-          <li><a href="#">Политика использования cookie</a></li>
+          <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
+          <li><router-link to="/soon">Условия использования</router-link></li>
+          <li><router-link to="/soon">Политика использования cookie</router-link></li>
         </ul>
         <p>© 2026 Model. Все права защищены.</p>
       </div>

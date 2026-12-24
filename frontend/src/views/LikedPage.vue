@@ -164,6 +164,74 @@ onBeforeUnmount(() => clearTimeout(messageTimer))
       </aside>
     </section>
   </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 footer-section">
+          <div class="footer-logo">Model</div>
+          <p class="footer-about">
+            Мы стремимся предоставлять нашим клиентам лучший сервис. Наша миссия — создавать
+            инновационные решения, которые меняют жизнь людей к лучшему.
+          </p>
+          <div class="social-links">
+            <a href="https://facebook.com" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://x.com" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="https://instagram.com" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="https://linkedin.com" class="social-icon"
+              ><i class="fab fa-linkedin-in"></i
+            ></a>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-6 footer-section">
+          <h5>Быстрые ссылки</h5>
+          <ul class="footer-links">
+            <li><router-link to="/soon">О нас</router-link></li>
+            <li><router-link to="/soon">Услуги</router-link></li>
+            <li><router-link to="/soon">Продукты</router-link></li>
+            <li><router-link to="/soon">Контакты</router-link></li>
+            <li><router-link to="/soon">Вакансии</router-link></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-6 footer-section">
+          <h5>Поддержка</h5>
+          <ul class="footer-links">
+            <li><router-link to="/soon">Частые вопросы</router-link></li>
+            <li><router-link to="/soon">Справочный центр</router-link></li>
+            <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
+            <li><router-link to="/soon">Условия использования</router-link></li>
+            <li><router-link to="/soon">Связаться с поддержкой</router-link></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-4 footer-section">
+          <h5>Рассылка</h5>
+          <p class="footer-about">
+            Подпишитесь на нашу рассылку, чтобы получать обновления, новости и эксклюзивные
+            предложения.
+          </p>
+          <div class="footer-newsletter">
+            <input type="email" placeholder="Введите ваш email" />
+            <button class="newsletter-btn">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <ul class="footer-bottom-links">
+          <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
+          <li><router-link to="/soon">Условия использования</router-link></li>
+          <li><router-link to="/soon">Политика использования cookie</router-link></li>
+        </ul>
+        <p>© 2026 Model. Все права защищены.</p>
+      </div>
+    </div>
+  </footer>
 </template>
 
 <style scoped src="../css/liked.css"></style>
+<style scoped src="../css/foot.css"></style>

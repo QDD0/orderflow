@@ -32,6 +32,28 @@
   list-style: none;
 }
 
+.nav-badge-link {
+  position: relative;
+}
+
+.nav-badge {
+  position: absolute;
+  top: -9px;
+  right: -12px;
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #e63946;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .nav-center {
   display: flex;
   align-items: center;
@@ -551,7 +573,7 @@ a i {
 .item-price {
   margin: 0;
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 750;
   letter-spacing: -0.03em;
   color: #101010;
 }

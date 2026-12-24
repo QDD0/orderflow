@@ -1,10 +1,20 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { addToBasket, basketQuantity, isFavorite, toggleFavorite } from '@/stores/shop'
+import {
+  addToBasket,
+  basketCount,
+  basketQuantity,
+  favoriteCount,
+  isFavorite,
+  isLoggedIn,
+  toggleFavorite,
+} from '@/stores/shop'
 
 const API_URL = '/api'
 
 const products = ref([])
+const brands = ref([])
+const categories = ref([])
 const loading = ref(true)
 const error = ref('')
 
@@ -30,18 +40,59 @@ function markPhotoUnavailable(fileKey) {
   failedPhotoKeys.value = new Set(failedPhotoKeys.value).add(fileKey)
 }
 
+function shuffle(items) {
+  const shuffled = [...items]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  return shuffled
+}
+
 function addProductToBasket(item) {
   addToBasket(item)
 }
 
+const selectedBrand = ref('')
+const selectedModel = ref('')
+const selectedCategory = ref('')
+const sortDirection = ref('')
+
+const sortedProducts = computed(() => {
+  const items = products.value.filter((product) => {
+    const matchesBrand =
+      !selectedBrand.value || String(product.brand?.idBrand) === selectedBrand.value
+    const matchesModel = !selectedModel.value || String(product.idProduct) === selectedModel.value
+    const matchesCategory =
+      !selectedCategory.value || String(product.category?.idCategory) === selectedCategory.value
+
+    return matchesBrand && matchesModel && matchesCategory
+  })
+
+  switch (sortDirection.value) {
+    case 'asc':
+      return items.sort((a, b) => Number(a.price) - Number(b.price))
+
+    case 'desc':
+      return items.sort((a, b) => Number(b.price) - Number(a.price))
+
+    default:
+      return items
+  }
+})
+
 onMounted(async () => {
   try {
     const response = await fetch(`${API_URL}/catalog`)
+    const responseBrand = await fetch(`${API_URL}/brand`)
+    const responseCategory = await fetch(`${API_URL}/category`)
 
     if (!response.ok) {
       throw new Error('Ошибка сервера: ${response.status}')
     }
-    products.value = await response.json()
+    products.value = shuffle(await response.json())
+    brands.value = await responseBrand.json()
+    categories.value = await responseCategory.json()
   } catch (e) {
     error.value = 'Не удалось загрузить клиентов. Проверь, запущен ли backend.'
     console.error(e)
@@ -153,18 +204,30 @@ onMounted(async () => {
           </router-link>
         </li>
         <li>
-          <router-link to="/liked" class="fav-btn" aria-label="Избранное" title="Избранное">
+          <router-link
+            to="/liked"
+            class="fav-btn nav-badge-link"
+            :aria-label="`Избранное, ${favoriteCount} товаров`"
+            title="Избранное"
+          >
             <i class="fa-regular fa-heart icon-outline"></i>
             <i class="fa-solid fa-heart icon-filled"></i>
+            <span v-if="favoriteCount" class="nav-badge">{{ favoriteCount }}</span>
           </router-link>
         </li>
         <li>
-          <router-link to="/basket" class="cart-btn" aria-label="Корзина" title="Корзина">
+          <router-link
+            to="/basket"
+            class="cart-btn nav-badge-link"
+            :aria-label="`Корзина, ${basketCount} товаров`"
+            title="Корзина"
+          >
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span v-if="basketCount" class="nav-badge">{{ basketCount }}</span>
           </router-link>
         </li>
-        <li>
-          <router-link to="/auth" class="login">войти</router-link>
+        <li v-if="!isLoggedIn">
+          <router-link to="/auth/login" class="login">войти</router-link>
         </li>
       </ul>
     </nav>
@@ -194,64 +257,61 @@ onMounted(async () => {
         <form class="search-form" @submit.prevent>
           <div class="search-fields">
             <div class="search-field">
-              <i class="fas fa-store field-icon"></i>
-              <select id="store-type" name="store-type" aria-label="Тип магазина">
-                <option value="">Все типы</option>
-                <option value="online">Онлайн-магазин</option>
-                <option value="offline">Офлайн-магазин</option>
-              </select>
-            </div>
-
-            <div class="search-field">
               <i class="fas fa-copyright field-icon"></i>
-              <select id="brands" name="brands" aria-label="Бренд">
-                <option value="">Все бренды</option>
-                <option value="nike">Nike</option>
-                <option value="adidas">Adidas</option>
-                <option value="puma">Puma</option>
+              <select v-model="selectedBrand" id="brands" name="brands" aria-label="Бренд">
+                <option value="">Бренды</option>
+                <option v-for="brand in brands" :key="brand.idBrand" :value="String(brand.idBrand)">
+                  {{ brand.nameBrand }}
+                </option>
               </select>
             </div>
 
             <div class="search-field">
               <i class="fas fa-box field-icon"></i>
-              <select id="category" name="category" aria-label="Категория">
-                <option value="">Все категории</option>
-                <option value="shoes">Обувь</option>
-                <option value="clothes">Одежда</option>
-                <option value="accessories">Аксессуары</option>
+              <select
+                v-model="selectedCategory"
+                id="category"
+                name="category"
+                aria-label="Категория"
+              >
+                <option value="">Категории</option>
+                <option
+                  v-for="category in categories"
+                  :key="category.idCategory"
+                  :value="String(category.idCategory)"
+                >
+                  {{ category.nameCategory }}
+                </option>
               </select>
             </div>
 
             <div class="search-field">
-              <i class="fas fa-location-dot field-icon"></i>
-              <select id="city" name="city" aria-label="Город">
-                <option value="">Любой город</option>
-                <option value="msc">Москва</option>
-                <option value="sch">Сочи</option>
-                <option value="spb">Питер</option>
-                <option value="rs">Ростов</option>
+              <i class="fas fa-ruble-sign field-icon"></i>
+              <select v-model="sortDirection" id="price-sort" aria-label="Сортировка по цене">
+                <option value="">Без сортировки</option>
+                <option value="asc">По возрастанию</option>
+                <option value="desc">По убыванию</option>
               </select>
             </div>
-
-            <button type="submit" class="search-button">
-              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-              <span>Найти</span>
-            </button>
           </div>
         </form>
       </div>
     </section>
 
-    <section>
+    <section id="container-items">
       <p v-if="loading" class="catalog-status">Загрузка...</p>
 
       <p v-else-if="error" class="catalog-status error">{{ error }}</p>
 
       <p v-else-if="products.length === 0" class="catalog-status">Товаров нет</p>
 
+      <p v-else-if="sortedProducts.length === 0" class="catalog-status">
+        По выбранным фильтрам товаров нет
+      </p>
+
       <div v-else class="catalog-grid" style="padding-top: 5%">
         <router-link
-          v-for="item in products"
+          v-for="item in sortedProducts"
           :key="item.idProduct"
           :to="`catalog/product/${item.idProduct}`"
           class="item-link"
@@ -329,32 +389,34 @@ onMounted(async () => {
             инновационные решения, которые меняют жизнь людей к лучшему.
           </p>
           <div class="social-links">
-            <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
-            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
-            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://facebook.com" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://x.com" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="https://instagram.com" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="https://linkedin.com" class="social-icon"
+              ><i class="fab fa-linkedin-in"></i
+            ></a>
           </div>
         </div>
 
         <div class="col-lg-2 col-md-6 footer-section">
           <h5>Быстрые ссылки</h5>
           <ul class="footer-links">
-            <li><a href="#">О нас</a></li>
-            <li><a href="#">Услуги</a></li>
-            <li><a href="#">Продукты</a></li>
-            <li><a href="#">Контакты</a></li>
-            <li><a href="#">Вакансии</a></li>
+            <li><router-link to="/soon">О нас</router-link></li>
+            <li><router-link to="/soon">Услуги</router-link></li>
+            <li><router-link to="/soon">Продукты</router-link></li>
+            <li><router-link to="/soon">Контакты</router-link></li>
+            <li><router-link to="/soon">Вакансии</router-link></li>
           </ul>
         </div>
 
         <div class="col-lg-2 col-md-6 footer-section">
           <h5>Поддержка</h5>
           <ul class="footer-links">
-            <li><a href="#">Частые вопросы</a></li>
-            <li><a href="#">Справочный центр</a></li>
-            <li><a href="#">Политика конфиденциальности</a></li>
-            <li><a href="#">Условия использования</a></li>
-            <li><a href="#">Связаться с поддержкой</a></li>
+            <li><router-link to="/soon">Частые вопросы</router-link></li>
+            <li><router-link to="/soon">Справочный центр</router-link></li>
+            <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
+            <li><router-link to="/soon">Условия использования</router-link></li>
+            <li><router-link to="/soon">Связаться с поддержкой</router-link></li>
           </ul>
         </div>
 
@@ -375,9 +437,9 @@ onMounted(async () => {
 
       <div class="footer-bottom">
         <ul class="footer-bottom-links">
-          <li><a href="#">Политика конфиденциальности</a></li>
-          <li><a href="#">Условия использования</a></li>
-          <li><a href="#">Политика использования cookie</a></li>
+          <li><router-link to="/soon">Политика конфиденциальности</router-link></li>
+          <li><router-link to="/soon">Условия использования</router-link></li>
+          <li><router-link to="/soon">Политика использования cookie</router-link></li>
         </ul>
         <p>© 2026 Model. Все права защищены.</p>
       </div>

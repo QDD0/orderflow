@@ -25,6 +25,11 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 npm install
 ```
 
+### Mapbox setup
+
+Copy `.env.example` to `.env` in the `frontend` directory and set `VITE_MAPBOX_TOKEN`
+to your Mapbox public access token. Restart the Vite server after changing the token.
+
 ### Compile and Hot-Reload for Development
 
 ```sh

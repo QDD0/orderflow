@@ -32,6 +32,10 @@ services:
 
       B2_ACCESS_KEY_ID: ${B2_ACCESS_KEY_ID:?Set B2_ACCESS_KEY_ID in .env}
       B2_APPLICATION_KEY: ${B2_APPLICATION_KEY:?Set B2_APPLICATION_KEY in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET in .env}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/google}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
     depends_on:
       postgres:
         condition: service_healthy
