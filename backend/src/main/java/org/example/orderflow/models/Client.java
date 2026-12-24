@@ -40,6 +40,9 @@ public class Client {
     @Column(name = "avatar_key", length = Integer.MAX_VALUE)
     private String avatarKey;
 
+    @Column(name = "avatar_url", length = 2048)
+    private String avatarUrl;
+
     @NotNull
     @ColumnDefault("true")
     @Column(name = "enabled", nullable = false)

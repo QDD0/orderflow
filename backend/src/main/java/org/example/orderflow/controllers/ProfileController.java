@@ -23,7 +23,9 @@ public class ProfileController {
                 client.getEmail(),
                 client.getPhone(),
                 client.getAvatarKey(),
+                client.getAvatarUrl(),
                 client.getRole()
         );
     }
+
 }

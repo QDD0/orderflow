@@ -22,14 +22,23 @@ async function onSubmit() {
   loading.value = true
 
   try {
-    const response = await fetch(`${API_URL}`, {
+    const formData = new FormData()
+    formData.append(
+      'request',
+      new Blob([JSON.stringify(credentials.value)], { type: 'application/json' }),
+    )
+    if (avatarFile.value) {
+      formData.append('avatar', avatarFile.value)
+    }
+
+    const response = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credentials.value),
+      body: formData,
     })
 
     if (!response.ok) {
-      throw new Error(response.status)
+      const message = await response.text()
+      throw new Error(message || `Ошибка регистрации: ${response.status}`)
     }
 
     const result = await response.json()

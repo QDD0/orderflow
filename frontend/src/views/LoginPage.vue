@@ -56,6 +56,10 @@ const loading = ref(false)
 
 const showPassword = ref(false)
 
+function startGoogleLogin() {
+  window.location.assign('/api/oauth2/authorization/google')
+}
+
 async function onSubmit() {
   error.value = ''
   loading.value = true
@@ -90,6 +94,9 @@ async function onSubmit() {
 }
 
 onMounted(() => {
+  if (new URLSearchParams(window.location.search).has('googleError')) {
+    error.value = 'Не удалось войти через Google. Попробуйте ещё раз.'
+  }
   startVanta(themeQuery.matches)
   if (themeQuery.addEventListener) {
     themeQuery.addEventListener('change', onThemeChange)
@@ -194,7 +201,7 @@ onUnmounted(() => {
 
         <div class="divider"><span>или</span></div>
 
-        <button type="button" class="google-btn">
+        <button type="button" class="google-btn" @click="startGoogleLogin">
           <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
             <path
               fill="#FFC107"

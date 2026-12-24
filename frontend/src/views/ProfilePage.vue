@@ -7,6 +7,7 @@ const router = useRouter()
 const profile = ref(null)
 const loading = ref(true)
 const error = ref('')
+const avatarLoadFailed = ref(false)
 
 const fullName = computed(() => {
   if (!profile.value) return 'Загрузка...'
@@ -19,7 +20,8 @@ const fullName = computed(() => {
 
 const avatarUrl = computed(() => {
   const key = profile.value?.avatarKey
-  return key ? `/api/files/view?key=${encodeURIComponent(key)}` : ''
+  if (key) return `/api/files/view?key=${encodeURIComponent(key)}`
+  return profile.value?.avatarUrl || ''
 })
 
 async function loadProfile() {
@@ -45,6 +47,7 @@ async function loadProfile() {
     if (!response.ok) throw new Error('Не удалось загрузить профиль')
 
     profile.value = await response.json()
+    avatarLoadFailed.value = false
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Не удалось загрузить профиль'
   } finally {
@@ -67,7 +70,13 @@ onMounted(loadProfile)
     <section class="main-window">
       <header class="profile">
         <h1>Аккаунт</h1>
-        <img v-if="avatarUrl" :src="avatarUrl" alt="Аватар пользователя" class="avatar" />
+        <img
+          v-if="avatarUrl && !avatarLoadFailed"
+          :src="avatarUrl"
+          alt="Аватар пользователя"
+          class="avatar"
+          @error="avatarLoadFailed = true"
+        />
         <div v-else class="avatar avatar-placeholder" aria-label="Аватар отсутствует">
           <i class="fa-solid fa-user" aria-hidden="true"></i>
         </div>

@@ -9,7 +9,6 @@ public record RegisterRequest(
         String surname,
         @NotBlank @Email String email,
         @NotBlank String password,
-        String phone,
-        String avatarKey
+        String phone
 ) {
 }

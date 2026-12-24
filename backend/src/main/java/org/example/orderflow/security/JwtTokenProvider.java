@@ -25,12 +25,15 @@ public class JwtTokenProvider {
 
     public String generateToken(Authentication authentication) {
         ClientDetails personDetails = (ClientDetails) authentication.getPrincipal();
+        return generateToken(personDetails.getUsername());
+    }
 
+    public String generateToken(String username) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationInMs);
 
         return Jwts.builder()
-                .setSubject(personDetails.getUsername())
+                .setSubject(username)
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
                 .signWith(key, SignatureAlgorithm.HS512)

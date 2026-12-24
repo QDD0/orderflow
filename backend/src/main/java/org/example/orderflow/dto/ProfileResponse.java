@@ -10,6 +10,7 @@ public record ProfileResponse(
         String email,
         String phone,
         String avatarKey,
+        String avatarUrl,
         Role role
 ) {
 }

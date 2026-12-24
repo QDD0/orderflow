@@ -9,11 +9,14 @@ import org.example.orderflow.security.ClientDetails;
 import org.example.orderflow.security.JwtTokenProvider;
 import org.example.orderflow.services.RegisterService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,9 +42,21 @@ public class AuthController {
         return authenticate(request.email(), request.password());
     }
 
-    @PostMapping("/register")
+    @PostMapping(value = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<JwtResponse> register(@Valid @RequestBody RegisterRequest request) {
-        Client client = registerService.register(request);
+        return register(request, null);
+    }
+
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<JwtResponse> registerWithAvatar(
+            @Valid @RequestPart("request") RegisterRequest request,
+            @RequestPart(value = "avatar", required = false) MultipartFile avatar
+    ) {
+        return register(request, avatar);
+    }
+
+    private ResponseEntity<JwtResponse> register(RegisterRequest request, MultipartFile avatar) {
+        Client client = registerService.register(request, avatar);
         JwtResponse response = authenticate(client.getEmail(), request.password());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
