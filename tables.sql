@@ -103,6 +103,15 @@ CREATE TABLE review
     UNIQUE (id_client, id_product)
 );
 
+CREATE TABLE review_photo
+(
+    id_review_photo SERIAL PRIMARY KEY,
+    id_review       INTEGER NOT NULL
+        REFERENCES review (id_review)
+            ON DELETE CASCADE,
+    photo_key       TEXT    NOT NULL
+);
+
 
 -- 7. DELIVERY ADDRESSES
 CREATE TABLE delivery_address

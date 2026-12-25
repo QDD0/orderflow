@@ -45,6 +45,7 @@ public class ClientService {
         existedClient.setRole(updatedClient.getRole());
         existedClient.setEnabled(updatedClient.getEnabled());
         existedClient.setAvatarKey(updatedClient.getAvatarKey());
+        existedClient.setAvatarUrl(updatedClient.getAvatarUrl());
 
         return clientRepository.save(existedClient);
     }

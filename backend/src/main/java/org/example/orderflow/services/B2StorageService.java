@@ -41,6 +41,17 @@ public class B2StorageService {
         return uploadFile(file.getBytes(), contentType, "avatars/", extension);
     }
 
+    public String uploadReviewFile(MultipartFile file) throws IOException {
+        String contentType = file.getContentType().toLowerCase(Locale.ROOT);
+        String extension = switch (contentType) {
+            case "image/png" -> ".png";
+            case "image/jpeg" -> ".jpg";
+            case "image/webp" -> ".webp";
+            default -> throw new IllegalArgumentException("Unsupported review photo content type");
+        };
+        return uploadFile(file, "reviews/", extension);
+    }
+
     private String uploadFile(MultipartFile file, String directory, String forcedExtension)
             throws IOException {
         String extension = forcedExtension;

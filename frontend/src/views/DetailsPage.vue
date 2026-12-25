@@ -15,6 +15,16 @@ const API_URL = '/api'
 
 const product = ref(null)
 const products = ref([])
+const reviews = ref([])
+const reviewsLoading = ref(false)
+const reviewsError = ref('')
+const reviewDescription = ref('')
+const reviewRating = ref(5)
+const reviewPhotos = ref([])
+const showReviewForm = ref(false)
+const reviewSubmitting = ref(false)
+const reviewSubmitError = ref('')
+const reviewSubmitSuccess = ref('')
 const route = useRoute()
 const activePhoto = ref(null)
 
@@ -81,6 +91,100 @@ async function loadProduct() {
   }
 }
 
+async function loadReview() {
+  const productId = route.params.id
+  reviewsLoading.value = true
+  reviewsError.value = ''
+  reviews.value = []
+
+  try {
+    const response = await fetch(`${API_URL}/review?productId=${encodeURIComponent(productId)}`)
+
+    if (!response.ok) {
+      throw new Error(response.status)
+    }
+
+    reviews.value = await response.json()
+  } catch {
+    reviewsError.value = 'Не удалось загрузить отзывы'
+  } finally {
+    reviewsLoading.value = false
+  }
+}
+
+function formatReviewDate(value) {
+  if (!value) return ''
+
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('ru-RU')
+}
+
+function selectReviewPhoto(event) {
+  reviewPhotos.value = Array.from(event.target.files ?? [])
+  reviewSubmitError.value = ''
+  reviewSubmitSuccess.value = ''
+}
+
+async function submitReview() {
+  const token = window.localStorage.getItem('token')
+  if (!token) {
+    reviewSubmitError.value = 'Войдите в аккаунт, чтобы оставить отзыв'
+    return
+  }
+
+  reviewSubmitting.value = true
+  reviewSubmitError.value = ''
+  reviewSubmitSuccess.value = ''
+
+  try {
+    const formData = new FormData()
+    formData.append(
+      'request',
+      new Blob(
+        [
+          JSON.stringify({
+            description: reviewDescription.value.trim(),
+            rating: Number(reviewRating.value),
+          }),
+        ],
+        { type: 'application/json' },
+      ),
+    )
+    reviewPhotos.value.forEach((photo) => formData.append('photos', photo))
+
+    const response = await fetch(
+      `${API_URL}/review?productId=${encodeURIComponent(route.params.id)}`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      },
+    )
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 401 || response.status === 403
+          ? 'Войдите в аккаунт, чтобы оставить отзыв'
+          : 'Не удалось отправить отзыв. Проверьте текст и фотографию',
+      )
+    }
+
+    reviewDescription.value = ''
+    reviewRating.value = 5
+    reviewPhotos.value = []
+    const fileInput = document.querySelector('#review-photos')
+    if (fileInput) fileInput.value = ''
+    reviewSubmitSuccess.value = 'Отзыв добавлен'
+    showReviewForm.value = false
+    await loadReview()
+  } catch (error) {
+    reviewSubmitError.value =
+      error instanceof Error ? error.message : 'Не удалось отправить отзыв'
+  } finally {
+    reviewSubmitting.value = false
+  }
+}
+
 async function loadProducts() {
   try {
     const response = await fetch(`${API_URL}/catalog`)
@@ -95,10 +199,16 @@ async function loadProducts() {
   }
 }
 
-onMounted(() => {
-  loadProduct()
-  loadProducts()
-})
+watch(
+  () => route.params.id,
+  () => {
+    loadProduct()
+    loadReview()
+  },
+  { immediate: true },
+)
+
+onMounted(loadProducts)
 </script>
 
 <template>
@@ -331,8 +441,106 @@ onMounted(() => {
             <strong>{{ value }}</strong>
           </div>
         </div>
+
       </div>
     </div>
+
+    <section class="reviews" aria-labelledby="reviews-title">
+      <h2 id="reviews-title">Отзывы</h2>
+      <button
+        v-if="isLoggedIn"
+        class="review-open-button"
+        type="button"
+        :aria-expanded="showReviewForm"
+        aria-controls="review-form"
+        @click="showReviewForm = !showReviewForm"
+      >
+        {{ showReviewForm ? 'Закрыть форму' : 'Написать отзыв' }}
+      </button>
+      <form
+        v-if="isLoggedIn && showReviewForm"
+        id="review-form"
+        class="review-form"
+        @submit.prevent="submitReview"
+      >
+        <h3>Оставить отзыв</h3>
+        <label class="review-form__field">
+          Оценка
+          <select v-model="reviewRating" required>
+            <option :value="5">5 — Отлично</option>
+            <option :value="4">4 — Хорошо</option>
+            <option :value="3">3 — Нормально</option>
+            <option :value="2">2 — Плохо</option>
+            <option :value="1">1 — Очень плохо</option>
+          </select>
+        </label>
+        <label class="review-form__field">
+          Комментарий
+          <textarea
+            v-model="reviewDescription"
+            required
+            maxlength="5000"
+            rows="4"
+            placeholder="Поделитесь впечатлениями о товаре"
+          ></textarea>
+        </label>
+        <label class="review-form__field">
+          Фото товара (можно выбрать несколько; PNG/JPG/WEBP до 5 МБ каждое, до 100 МБ за отправку)
+          <input
+            id="review-photos"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            @change="selectReviewPhoto"
+          />
+        </label>
+        <p v-if="reviewPhotos.length" class="review-photo-count">
+          Выбрано фото: {{ reviewPhotos.length }}
+        </p>
+        <button class="review-submit" type="submit" :disabled="reviewSubmitting">
+          {{ reviewSubmitting ? 'Отправляем...' : 'Опубликовать отзыв' }}
+        </button>
+        <p v-if="reviewSubmitError" class="reviews-message reviews-message--error" role="alert">
+          {{ reviewSubmitError }}
+        </p>
+        <p v-if="reviewSubmitSuccess" class="reviews-message reviews-message--success" role="status">
+          {{ reviewSubmitSuccess }}
+        </p>
+      </form>
+      <p v-if="!isLoggedIn" class="reviews-message">
+        <router-link to="/auth/login">Войдите</router-link>, чтобы оставить отзыв.
+      </p>
+
+      <p v-if="reviewsLoading" class="reviews-message">Загружаем отзывы...</p>
+      <p v-else-if="reviewsError" class="reviews-message reviews-message--error">
+        {{ reviewsError }}
+      </p>
+      <p v-else-if="!reviews.length" class="reviews-message">Пока нет отзывов</p>
+
+      <article v-for="item in reviews" :key="item.id" class="review-card">
+        <header class="review-header">
+          <strong>{{ item.authorName || 'Покупатель' }}</strong>
+          <time v-if="formatReviewDate(item.createdAt)" :datetime="item.createdAt">
+            {{ formatReviewDate(item.createdAt) }}
+          </time>
+        </header>
+        <p class="review-rating" :aria-label="`Оценка: ${item.rating} из 5`">
+          {{ '★'.repeat(Math.max(0, Math.min(5, Number(item.rating) || 0))) }}
+          <span>{{ item.rating }}/5</span>
+        </p>
+        <p v-if="item.description" class="review-description">{{ item.description }}</p>
+        <div v-if="item.photoKeys?.length" class="review-photos">
+          <img
+            v-for="(photoKey, index) in item.photoKeys"
+            :key="photoKey"
+            class="review-photo"
+            :src="photoUrl(photoKey)"
+            :alt="`Фото ${index + 1} к отзыву`"
+            loading="lazy"
+          />
+        </div>
+      </article>
+    </section>
   </div>
 
   <p v-else class="loading">Загрузка товара...</p>

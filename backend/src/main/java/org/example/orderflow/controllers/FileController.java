@@ -45,7 +45,9 @@ public class FileController {
 
     @GetMapping("/view")
     public ResponseEntity<?> view(@RequestParam("key") String fileKey) {
-        if ((!fileKey.startsWith("products/") && !fileKey.startsWith("avatars/"))
+        if ((!fileKey.startsWith("products/")
+                && !fileKey.startsWith("avatars/")
+                && !fileKey.startsWith("reviews/"))
                 || fileKey.contains("..")) {
             return ResponseEntity.badRequest().body("Некорректный ключ фотографии");
         }

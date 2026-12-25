@@ -21,6 +21,7 @@ const router = createRouter({
     { path: '/auth/register', name: 'register', component: RegisterPage },
     { path: '/catalog', name: 'catalog', component: CatalogPage },
     { path: '/catalog/product/:id', name: 'details', component: DetailsPage },
+    { path: '/review', name: 'review', component: DetailsPage },
     { path: '/liked', name: 'liked', component: LikedPage },
     { path: '/basket', name: 'basket', component: BasketPage },
     { path: '/profile', name: 'profile', component: ProfilePage },

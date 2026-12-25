@@ -1,5 +1,6 @@
 package org.example.orderflow.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -71,6 +72,10 @@ public class Product {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PhotoProduct> photos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "idProduct", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Review> reviews;
 
     @PrePersist
     protected void onCreate() {

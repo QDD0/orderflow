@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/create/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/review/**").hasRole("ADMIN")
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/auth/login", "/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET,
@@ -58,7 +59,9 @@ public class SecurityConfig {
                                 "/catalog/**",
                                 "/category/**",
                                 "/brand/**",
-                                "/files/view").permitAll()
+                                "/files/view",
+                                "/review",
+                                "/review/**").permitAll()
                         .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
                 .oauth2Login(oauth2 -> oauth2

@@ -1,5 +1,6 @@
 package org.example.orderflow.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -7,6 +8,7 @@ import org.example.orderflow.enums.Role;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 @Data
 @Entity
@@ -52,4 +54,8 @@ public class Client {
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
+
+    @OneToMany(mappedBy = "idClient", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Review> reviewList;
 }
