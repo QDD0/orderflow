@@ -28,6 +28,14 @@ public class ReviewController {
         return reviewService.findByProductId(productId);
     }
 
+    @GetMapping("/has-reviewed")
+    public boolean hasReviewed(
+            @RequestParam Long productId,
+            @AuthenticationPrincipal ClientDetails principal
+    ) {
+        return reviewService.hasReviewed(productId, principal.getClient());
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ReviewResponse> create(
             @RequestParam Long productId,

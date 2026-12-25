@@ -59,6 +59,14 @@ public class ReviewService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public boolean hasReviewed(Long productId, Client client) {
+        return reviewRepository.existsByIdClient_IdClientAndIdProduct_IdProduct(
+                client.getIdClient(),
+                productId
+        );
+    }
+
     @Transactional
     public ReviewResponse create(
             Long productId,
@@ -66,6 +74,13 @@ public class ReviewService {
             List<MultipartFile> photos,
             Client client
     ) {
+        if (hasReviewed(productId, client)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Вы уже оставили отзыв на этот товар"
+            );
+        }
+
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Товар не найден"));
 

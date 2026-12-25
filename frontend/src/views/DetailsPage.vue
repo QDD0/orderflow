@@ -22,9 +22,13 @@ const reviewDescription = ref('')
 const reviewRating = ref(5)
 const reviewPhotos = ref([])
 const showReviewForm = ref(false)
+const hasReviewed = ref(false)
+const isAdmin = ref(false)
 const reviewSubmitting = ref(false)
 const reviewSubmitError = ref('')
 const reviewSubmitSuccess = ref('')
+const reviewActionError = ref('')
+const deletingReviewIds = ref(new Set())
 const route = useRoute()
 const activePhoto = ref(null)
 
@@ -96,6 +100,8 @@ async function loadReview() {
   reviewsLoading.value = true
   reviewsError.value = ''
   reviews.value = []
+  hasReviewed.value = false
+  isAdmin.value = false
 
   try {
     const response = await fetch(`${API_URL}/review?productId=${encodeURIComponent(productId)}`)
@@ -104,10 +110,72 @@ async function loadReview() {
     }
 
     reviews.value = await response.json()
+
+    const token = window.localStorage.getItem('token')
+    if (token) {
+      const headers = { Authorization: `Bearer ${token}` }
+      const [statusResponse, profileResponse] = await Promise.all([
+        fetch(
+          `${API_URL}/review/has-reviewed?productId=${encodeURIComponent(productId)}`,
+          { headers },
+        ),
+        fetch(`${API_URL}/profile`, { headers }),
+      ])
+      if (!statusResponse.ok) {
+        throw new Error(`Не удалось проверить статус отзыва: ${statusResponse.status}`)
+      }
+      if (!profileResponse.ok) {
+        throw new Error(`Не удалось проверить права пользователя: ${profileResponse.status}`)
+      }
+      hasReviewed.value = await statusResponse.json()
+      const profile = await profileResponse.json()
+      isAdmin.value = profile.role === 'ROLE_ADMIN'
+    } else {
+      hasReviewed.value = false
+    }
   } catch {
     reviewsError.value = 'Не удалось загрузить отзывы'
   } finally {
     reviewsLoading.value = false
+  }
+}
+
+async function deleteReview(reviewId) {
+  if (!window.confirm('Удалить этот отзыв?')) return
+
+  const token = window.localStorage.getItem('token')
+  if (!token) {
+    reviewActionError.value = 'Войдите в аккаунт, чтобы удалить отзыв.'
+    return
+  }
+
+  deletingReviewIds.value = new Set(deletingReviewIds.value).add(reviewId)
+  reviewActionError.value = ''
+
+  try {
+    const response = await fetch(`${API_URL}/review/${encodeURIComponent(reviewId)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+
+    if (response.status === 401) {
+      throw new Error('Сессия истекла. Войдите в аккаунт заново.')
+    }
+    if (response.status === 403) {
+      throw new Error('Удалять отзывы может только администратор.')
+    }
+    if (!response.ok) {
+      throw new Error(`Не удалось удалить отзыв (HTTP ${response.status}).`)
+    }
+
+    await loadReview()
+  } catch (error) {
+    reviewActionError.value =
+      error instanceof Error ? error.message : 'Не удалось удалить отзыв.'
+  } finally {
+    const remainingIds = new Set(deletingReviewIds.value)
+    remainingIds.delete(reviewId)
+    deletingReviewIds.value = remainingIds
   }
 }
 
@@ -160,12 +228,19 @@ async function submitReview() {
       },
     )
 
+    if (response.status === 401) {
+      throw new Error('Сервер не принял сессию. Войдите в аккаунт заново, чтобы оставить отзыв.')
+    }
+    if (response.status === 403) {
+      throw new Error('У вашего аккаунта нет прав, чтобы оставить отзыв.')
+    }
+    if (response.status === 409) {
+      hasReviewed.value = true
+      showReviewForm.value = false
+      throw new Error('Вы уже оставили отзыв на этот товар.')
+    }
     if (!response.ok) {
-      throw new Error(
-        response.status === 401 || response.status === 403
-          ? 'Войдите в аккаунт, чтобы оставить отзыв'
-          : 'Не удалось отправить отзыв. Проверьте текст и фотографию',
-      )
+      throw new Error('Не удалось отправить отзыв. Проверьте текст и фотографию')
     }
 
     reviewDescription.value = ''
@@ -174,6 +249,7 @@ async function submitReview() {
     const fileInput = document.querySelector('#review-photos')
     if (fileInput) fileInput.value = ''
     reviewSubmitSuccess.value = 'Отзыв добавлен'
+    hasReviewed.value = true
     showReviewForm.value = false
     await loadReview()
   } catch (error) {
@@ -447,7 +523,7 @@ onMounted(loadProducts)
     <section class="reviews" aria-labelledby="reviews-title">
       <h2 id="reviews-title">Отзывы</h2>
       <button
-        v-if="isLoggedIn"
+        v-if="isLoggedIn && !hasReviewed"
         class="review-open-button"
         type="button"
         :aria-expanded="showReviewForm"
@@ -456,6 +532,9 @@ onMounted(loadProducts)
       >
         {{ showReviewForm ? 'Закрыть форму' : 'Написать отзыв' }}
       </button>
+      <p v-else-if="isLoggedIn && hasReviewed" class="reviews-message">
+        Вы уже оставили отзыв на этот товар.
+      </p>
       <form
         v-if="isLoggedIn && showReviewForm"
         id="review-form"
@@ -514,14 +593,30 @@ onMounted(loadProducts)
       <p v-else-if="reviewsError" class="reviews-message reviews-message--error">
         {{ reviewsError }}
       </p>
-      <p v-else-if="!reviews.length" class="reviews-message">Пока нет отзывов</p>
+      <p v-if="reviewActionError" class="reviews-message reviews-message--error" role="alert">
+        {{ reviewActionError }}
+      </p>
+      <p v-if="!reviewsLoading && !reviewsError && !reviews.length" class="reviews-message">
+        Пока нет отзывов
+      </p>
 
       <article v-for="item in reviews" :key="item.id" class="review-card">
         <header class="review-header">
           <strong>{{ item.authorName || 'Покупатель' }}</strong>
-          <time v-if="formatReviewDate(item.createdAt)" :datetime="item.createdAt">
-            {{ formatReviewDate(item.createdAt) }}
-          </time>
+          <div class="review-header__actions">
+            <time v-if="formatReviewDate(item.createdAt)" :datetime="item.createdAt">
+              {{ formatReviewDate(item.createdAt) }}
+            </time>
+            <button
+              v-if="isAdmin"
+              class="review-delete-button"
+              type="button"
+              :disabled="deletingReviewIds.has(item.id)"
+              @click="deleteReview(item.id)"
+            >
+              {{ deletingReviewIds.has(item.id) ? 'Удаляем…' : 'Удалить отзыв' }}
+            </button>
+          </div>
         </header>
         <p class="review-rating" :aria-label="`Оценка: ${item.rating} из 5`">
           {{ '★'.repeat(Math.max(0, Math.min(5, Number(item.rating) || 0))) }}

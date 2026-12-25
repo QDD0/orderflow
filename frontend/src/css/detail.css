@@ -403,12 +403,40 @@
 .review-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 16px;
+}
+
+.review-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .review-header time {
   color: #888;
   font-size: 14px;
+}
+
+.review-delete-button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #b42318;
+  border-radius: 7px;
+  background: white;
+  color: #b42318;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.review-delete-button:hover:not(:disabled) {
+  background: #fff1f0;
+}
+
+.review-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .review-rating {
