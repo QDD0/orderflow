@@ -99,7 +99,6 @@ async function loadReview() {
 
   try {
     const response = await fetch(`${API_URL}/review?productId=${encodeURIComponent(productId)}`)
-
     if (!response.ok) {
       throw new Error(response.status)
     }
