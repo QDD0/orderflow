@@ -50,7 +50,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/create/**").hasRole("ADMIN")
+                        .requestMatchers("/create/**", "/personal/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/review/**").hasRole("ADMIN")
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/auth/login", "/auth/register").permitAll()
@@ -62,7 +62,8 @@ public class SecurityConfig {
                                 "/brand/**",
                                 "/files/view",
                                 "/review",
-                                "/review/**").permitAll()
+                                "/review/**"
+                        ).permitAll()
                         .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
                 .oauth2Login(oauth2 -> oauth2

@@ -50,6 +50,13 @@ public class ClientService {
         return clientRepository.save(existedClient);
     }
 
+    public Client setEnabled(int id, boolean enabled) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
+        client.setEnabled(enabled);
+        return clientRepository.save(client);
+    }
+
     public void delete(int id) {
         clientRepository.deleteById(id);
     }

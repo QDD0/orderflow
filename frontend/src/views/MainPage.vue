@@ -115,32 +115,29 @@ onBeforeUnmount(() => {
           </router-link>
           <div class="catalog-dropdown" id="catalog-menu">
             <section class="catalog-column">
-              <h2>Электроника</h2>
-              <a href="#">Смартфоны и гаджеты</a>
-              <a href="#">Компьютеры и ноутбуки</a>
-              <a href="#">Телевизоры и аудио</a>
-              <a href="#">Фото и видеотехника</a>
-            </section>
-            <section class="catalog-column">
-              <h2>Техника для дома</h2>
-              <a href="#">Все пылесосы</a>
-              <a href="#">Освещение и LED лампы</a>
-              <a href="#">Кондиционеры</a>
-              <a href="#">Утюги</a>
-            </section>
-            <section class="catalog-column">
-              <h2>Дом и ремонт</h2>
-              <a href="#">Мебель</a>
-              <a href="#">Товары для дома</a>
-              <a href="#">Освещение</a>
-              <a href="#">Инструменты и ремонт</a>
-            </section>
-            <section class="catalog-column">
-              <h2>Посуда</h2>
-              <a href="#">Наборы посуды</a>
-              <a href="#">Посудомойки</a>
-              <a href="#">Вытяжки</a>
-              <a href="#">Плиты и чайники</a>
+              <header class="catalog-dropdown__header">
+                <div class="catalog-dropdown__icon">
+                  <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <h2>Каталог товаров</h2>
+                  <p>Выберите категорию, чтобы посмотреть товары</p>
+                </div>
+              </header>
+              <div class="catalog-category-links">
+                <router-link
+                  v-for="category in categories"
+                  :key="category.idCategory"
+                  :to="{ name: 'catalog', query: { category: String(category.idCategory) } }"
+                  class="catalog-category-link"
+                >
+                  <span>{{ category.nameCategory }}</span>
+                  <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </router-link>
+                <p v-if="!categories.length" class="catalog-dropdown__empty">
+                  Категории пока не добавлены
+                </p>
+              </div>
             </section>
           </div>
         </div>

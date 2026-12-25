@@ -30,6 +30,7 @@ public class Client {
     @Column(name = "email")
     private String email;
 
+    @JsonIgnore
     @Column(name = "password_hash")
     private String passwordHash;
 
