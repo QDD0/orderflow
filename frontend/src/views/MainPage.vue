@@ -12,6 +12,7 @@ import {
 
 const API_URL = '/api'
 const items = ref([])
+const categories = ref([])
 const failedPhotoKeys = ref(new Set())
 const loading = ref(true)
 const error = ref('')
@@ -51,6 +52,18 @@ async function loadProducts() {
   }
 }
 
+async function loadCategories() {
+  try {
+    const response = await fetch(`${API_URL}/category`)
+    if (!response.ok) {
+      throw new Error(`Ошибка загрузки категорий: ${response.status}`)
+    }
+    categories.value = await response.json()
+  } catch (err) {
+    console.error(err)
+  }
+}
+
 function photoUrl(fileKey) {
   return `${API_URL}/files/view?key=${encodeURIComponent(fileKey)}`
 }
@@ -85,6 +98,7 @@ function nextSlide() {
 
 onMounted(() => {
   loadProducts()
+  loadCategories()
   sliderTimer = window.setInterval(nextSlide, 3000)
 })
 
