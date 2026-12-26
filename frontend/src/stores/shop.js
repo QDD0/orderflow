@@ -59,6 +59,30 @@ function readItems(key) {
   }
 }
 
+function readFavorites() {
+  if (typeof window === 'undefined') return []
+
+  try {
+    const storedFavorites = JSON.parse(window.localStorage.getItem(FAVORITES_KEY) || '[]')
+    if (!Array.isArray(storedFavorites)) return []
+
+    const normalized = []
+    const productIds = new Set()
+    for (const product of storedFavorites) {
+      const productId = product?.idProduct
+      if (productId == null || productIds.has(productId)) continue
+
+      productIds.add(productId)
+      normalized.push(product)
+    }
+
+    return normalized
+  } catch (error) {
+    console.error(`Не удалось прочитать данные ${FAVORITES_KEY} из localStorage:`, error)
+    return []
+  }
+}
+
 function saveItems(key, items) {
   try {
     window.localStorage.setItem(key, JSON.stringify(items))
@@ -71,7 +95,7 @@ const initialEmail = getEmailFromToken()
 let activeBasketKey = getBasketKey(initialEmail)
 
 export const isLoggedIn = ref(typeof window !== 'undefined' && !!window.localStorage.getItem('token'))
-export const favorites = ref(readItems(FAVORITES_KEY))
+export const favorites = ref(readFavorites())
 export const basket = ref(readItems(activeBasketKey))
 export const favoriteCount = computed(() => favorites.value.length)
 export const basketCount = computed(() =>

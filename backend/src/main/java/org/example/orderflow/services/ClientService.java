@@ -1,10 +1,11 @@
 package org.example.orderflow.services;
 
 import org.example.orderflow.models.Client;
-import org.example.orderflow.models.PhotoProduct;
 import org.example.orderflow.repositories.ClientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -54,6 +55,22 @@ public class ClientService {
         Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Client not found"));
         client.setEnabled(enabled);
+        return clientRepository.save(client);
+    }
+
+    public Client updateProfile(int id, String firstName, String lastName, String surname, String phone) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
+
+        String normalizedPhone = phone == null || phone.isBlank() ? null : phone.trim();
+        if (normalizedPhone != null && clientRepository.existsByPhoneAndIdClientNot(normalizedPhone, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone number is already registered");
+        }
+
+        client.setFirstName(firstName.trim());
+        client.setLastName(lastName.trim());
+        client.setSurname(surname == null || surname.isBlank() ? null : surname.trim());
+        client.setPhone(normalizedPhone);
         return clientRepository.save(client);
     }
 
