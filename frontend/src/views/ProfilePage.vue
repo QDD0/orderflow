@@ -186,10 +186,10 @@ onMounted(loadProfile)
       </p>
 
       <nav class="menu-group" aria-label="Покупки">
-        <a href="">
+        <router-link to="/history">
           <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
           История покупок
-        </a>
+        </router-link>
         <router-link to="/basket">
           <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
           Корзина

@@ -55,6 +55,7 @@ public class SecurityConfig {
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/auth/login", "/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/review/has-reviewed").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/history").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET,
                                 "/soon",
                                 "/catalog/**",

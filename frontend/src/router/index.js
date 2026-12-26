@@ -11,6 +11,7 @@ import SoonPage from '@/views/SoonPage.vue'
 import RegisterPage from '@/views/RegisterPage.vue'
 import OAuthCallbackPage from '@/views/OAuthCallbackPage.vue'
 import PersonalPage from '@/views/PersonalPage.vue'
+import HistoryPage from '@/views/HistoryPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -26,6 +27,7 @@ const router = createRouter({
     { path: '/liked', name: 'liked', component: LikedPage },
     { path: '/basket', name: 'basket', component: BasketPage },
     { path: '/profile', name: 'profile', component: ProfilePage },
+    { path: '/history', name: 'history', component: HistoryPage },
     { path: '/soon', name: 'soon', component: SoonPage },
     { path: '/personal', name: 'personal', component: PersonalPage },
   ],

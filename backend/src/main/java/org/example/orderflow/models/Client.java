@@ -59,4 +59,8 @@ public class Client {
     @OneToMany(mappedBy = "idClient", cascade = CascadeType.ALL)
     @JsonIgnore
     private List<Review> reviewList;
+
+    @OneToMany(mappedBy = "idClient", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<CustomerOrder> customerOrders;
 }
