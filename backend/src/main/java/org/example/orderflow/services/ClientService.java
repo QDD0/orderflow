@@ -1,5 +1,6 @@
 package org.example.orderflow.services;
 
+import org.example.orderflow.enums.Role;
 import org.example.orderflow.models.Client;
 import org.example.orderflow.repositories.ClientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +56,13 @@ public class ClientService {
         Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Client not found"));
         client.setEnabled(enabled);
+        return clientRepository.save(client);
+    }
+
+    public Client setRole(int id, Role role) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client not found"));
+        client.setRole(role);
         return clientRepository.save(client);
     }
 

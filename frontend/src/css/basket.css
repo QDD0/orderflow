@@ -5,7 +5,8 @@
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -124,7 +125,7 @@ input {
 .order-summary h3 {
   font-size: 15px;
   font-weight: 700;
-  margin-bottom: -10px;
+  line-height: 1.4;
 }
 
 .price-row,
@@ -177,10 +178,86 @@ input {
 }
 
 .hint {
-  margin-top: -10px;
+  margin: 0;
   font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
+}
+
+.location-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.location-method {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.location-method button {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: #555;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.location-method button:hover {
+  border-color: #aaa;
+}
+
+.location-method button.selected {
+  border-color: var(--accent);
+  background: #f2f2f2;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.location-method button:focus-visible,
+.delivery-address-fields input:focus-visible {
+  outline: 2px solid #777;
+  outline-offset: 3px;
+}
+
+.delivery-address-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.delivery-address-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #555;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delivery-address-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.delivery-address-fields input:focus-visible {
+  outline: 2px solid #777;
+  outline-offset: 2px;
 }
 
 #map {
@@ -291,11 +368,13 @@ input {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  min-width: 0;
   padding: 13px;
   background: #f7f8fa;
   border: 1px solid #ebedf0;
   border-radius: 12px;
   overflow-wrap: anywhere;
+  line-height: 1.5;
 }
 
 .address-panel > i {
@@ -314,23 +393,28 @@ input {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1;
   min-width: 0;
+  line-height: 1.5;
 }
 
 .address-content strong {
   font-size: 12px;
   color: #777;
+  line-height: 1.4;
 }
 
 .address-content span {
   font-size: 13px;
   font-weight: 550;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .map-status {
-  margin-top: -12px;
+  margin: 0;
   font-size: 12px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -556,5 +640,9 @@ input {
 
   .basket-product-actions {
     justify-content: flex-start;
+  }
+
+  .delivery-address-fields {
+    grid-template-columns: 1fr;
   }
 }

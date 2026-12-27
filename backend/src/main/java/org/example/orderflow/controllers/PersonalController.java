@@ -1,5 +1,6 @@
 package org.example.orderflow.controllers;
 
+import org.example.orderflow.enums.Role;
 import org.example.orderflow.models.Client;
 import org.example.orderflow.services.ClientService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,5 +29,10 @@ public class PersonalController {
     @PatchMapping("/{id}/enabled")
     public Client setEnabled(@PathVariable int id, @RequestParam boolean enabled) {
         return clientService.setEnabled(id, enabled);
+    }
+
+    @PatchMapping("/{id}/role")
+    public Client setRole(@PathVariable int id, @RequestParam Role role) {
+        return clientService.setRole(id, role);
     }
 }

@@ -7,6 +7,7 @@ const clients = ref([])
 const loading = ref(true)
 const error = ref('')
 const actionError = ref('')
+const updatingClientId = ref(null)
 const searchQuery = ref('')
 
 const filteredClients = computed(() => {
@@ -55,6 +56,7 @@ async function loadClients() {
 
 async function setEnabled(person, enabled) {
   actionError.value = ''
+  updatingClientId.value = person.idClient
   try {
     const response = await apiFetch(
       `${API_URL}/personal/${person.idClient}/enabled?enabled=${enabled}`,
@@ -68,6 +70,31 @@ async function setEnabled(person, enabled) {
   } catch (err) {
     actionError.value =
       err instanceof Error ? `Не удалось изменить статус: ${err.message}` : 'Не удалось изменить статус'
+  } finally {
+    updatingClientId.value = null
+  }
+}
+
+async function setRole(person, role) {
+  actionError.value = ''
+  updatingClientId.value = person.idClient
+  try {
+    const response = await apiFetch(
+      `${API_URL}/personal/${person.idClient}/role?role=${encodeURIComponent(role)}`,
+      { method: 'PATCH' },
+    )
+    if (!response.ok) throw new Error(`Ошибка: ${response.status}`)
+
+    const updated = await response.json()
+    const index = clients.value.findIndex((item) => item.idClient === person.idClient)
+    if (index !== -1) clients.value[index] = updated
+  } catch (err) {
+    actionError.value =
+      err instanceof Error
+        ? `Не удалось изменить права: ${err.message}`
+        : 'Не удалось изменить права'
+  } finally {
+    updatingClientId.value = null
   }
 }
 
@@ -114,22 +141,40 @@ onMounted(loadClients)
           </div>
         </div>
 
-        <button
-          v-if="person.enabled"
-          type="button"
-          class="person-card__action person-card__action--block"
-          @click="setEnabled(person, false)"
-        >
-          Заблокировать
-        </button>
-        <button
-          v-else
-          type="button"
-          class="person-card__action"
-          @click="setEnabled(person, true)"
-        >
-          Разблокировать
-        </button>
+        <div class="person-card__actions">
+          <button
+            type="button"
+            class="person-card__action person-card__action--role"
+            :disabled="updatingClientId === person.idClient"
+            @click="setRole(person, person.role === 'ROLE_ADMIN' ? 'ROLE_USER' : 'ROLE_ADMIN')"
+          >
+            {{
+              updatingClientId === person.idClient
+                ? 'Сохраняем...'
+                : person.role === 'ROLE_ADMIN'
+                  ? 'Снять права администратора'
+                  : 'Назначить администратором'
+            }}
+          </button>
+          <button
+            v-if="person.enabled"
+            type="button"
+            class="person-card__action person-card__action--block"
+            :disabled="updatingClientId === person.idClient"
+            @click="setEnabled(person, false)"
+          >
+            Заблокировать
+          </button>
+          <button
+            v-else
+            type="button"
+            class="person-card__action"
+            :disabled="updatingClientId === person.idClient"
+            @click="setEnabled(person, true)"
+          >
+            Разблокировать
+          </button>
+        </div>
       </article>
     </section>
   </main>

@@ -130,6 +130,8 @@ CREATE TABLE delivery_address
     house         VARCHAR(30)  NOT NULL,
     apartment     VARCHAR(30),
     postal_code   VARCHAR(20),
+    latitude      DOUBLE PRECISION,
+    longitude     DOUBLE PRECISION,
 
     is_default    BOOLEAN      NOT NULL DEFAULT FALSE
 );
