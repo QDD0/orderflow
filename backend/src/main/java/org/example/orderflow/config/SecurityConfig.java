@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/review/**").hasRole("ADMIN")
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/auth/login", "/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/payments/webhook").permitAll()
                         .requestMatchers(HttpMethod.GET, "/review/has-reviewed").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/history").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET,

@@ -8,6 +8,8 @@ const orders = ref([])
 const loading = ref(true)
 const error = ref('')
 const failedPhotoIds = ref(new Set())
+const paymentErrorByOrderId = ref({})
+const payingOrderId = ref(null)
 
 const statusLabels = {
   PENDING: 'Ожидает подтверждения',
@@ -16,6 +18,12 @@ const statusLabels = {
   SHIPPED: 'Отправлен',
   DELIVERED: 'Доставлен',
   CANCELLED: 'Отменён',
+}
+const paymentStatusLabels = {
+  PENDING: 'Ожидает оплаты',
+  SUCCESS: 'Оплачен',
+  FAILED: 'Не оплачен',
+  REFUNDED: 'Возвращён',
 }
 
 function formatPrice(value) {
@@ -46,6 +54,44 @@ function deliveryAddress(order) {
 
 function markPhotoUnavailable(itemId) {
   failedPhotoIds.value = new Set(failedPhotoIds.value).add(itemId)
+}
+
+async function continuePayment(order) {
+  const token = window.localStorage.getItem('token')
+  if (!token || payingOrderId.value !== null) return
+
+  payingOrderId.value = order.id
+  paymentErrorByOrderId.value = { ...paymentErrorByOrderId.value, [order.id]: '' }
+  try {
+    const response = await fetch(`/api/payments/orders/${order.id}/checkout`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Idempotency-Key': crypto.randomUUID(),
+      },
+    })
+    if (response.status === 401) {
+      window.localStorage.removeItem('token')
+      setAuthenticated(false)
+      switchToGuestBasket()
+      await router.replace('/auth/login')
+      return
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      throw new Error(body?.detail || 'Не удалось открыть оплату')
+    }
+
+    const payment = await response.json()
+    window.location.assign(payment.checkoutUrl)
+  } catch (err) {
+    paymentErrorByOrderId.value = {
+      ...paymentErrorByOrderId.value,
+      [order.id]: err instanceof Error ? err.message : 'Не удалось открыть оплату',
+    }
+  } finally {
+    payingOrderId.value = null
+  }
 }
 
 async function loadOrders() {
@@ -137,10 +183,26 @@ onMounted(loadOrders)
             <span>Доставка</span>
             <strong>{{ deliveryAddress(order) || 'Адрес не указан' }}</strong>
           </div>
+          <div>
+            <span>Оплата</span>
+            <strong>{{ paymentStatusLabels[order.paymentStatus] || 'Не создана' }}</strong>
+          </div>
           <div class="history-order__total">
             <span>Сумма заказа</span>
             <strong>{{ formatPrice(order.totalPrice) }}</strong>
           </div>
+        </div>
+        <div v-if="order.status === 'PENDING'" class="history-order__payment-actions">
+          <p v-if="paymentErrorByOrderId[order.id]" role="alert">
+            {{ paymentErrorByOrderId[order.id] }}
+          </p>
+          <button
+            type="button"
+            :disabled="payingOrderId !== null"
+            @click="continuePayment(order)"
+          >
+            {{ payingOrderId === order.id ? 'Открываем Stripe...' : 'Продолжить оплату в EUR' }}
+          </button>
         </div>
       </article>
     </section>

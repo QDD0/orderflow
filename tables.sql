@@ -210,6 +210,7 @@ CREATE TABLE payment
             )),
     transaction_id  VARCHAR(255) UNIQUE,
     idempotency_key VARCHAR(255)   NOT NULL UNIQUE,
+    checkout_url    VARCHAR(2048),
     updated_at      TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at      TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

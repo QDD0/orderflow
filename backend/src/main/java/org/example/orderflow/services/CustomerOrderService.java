@@ -4,10 +4,12 @@ import org.example.orderflow.dto.CustomerOrderResponse;
 import org.example.orderflow.dto.OrderItemResponse;
 import org.example.orderflow.models.CustomerOrder;
 import org.example.orderflow.models.OrderItem;
+import org.example.orderflow.models.Payment;
 import org.example.orderflow.models.PhotoProduct;
 import org.example.orderflow.models.Product;
 import org.example.orderflow.repositories.CustomerOrderRepository;
 import org.example.orderflow.repositories.OrderItemRepository;
+import org.example.orderflow.repositories.PaymentRepository;
 import org.example.orderflow.repositories.ProductRepository;
 import org.springframework.stereotype.Service;
 
@@ -22,15 +24,18 @@ public class CustomerOrderService {
     private final CustomerOrderRepository customerOrderRepository;
     private final OrderItemRepository orderItemRepository;
     private final ProductRepository productRepository;
+    private final PaymentRepository paymentRepository;
 
     public CustomerOrderService(
             CustomerOrderRepository customerOrderRepository,
             OrderItemRepository orderItemRepository,
-            ProductRepository productRepository
+            ProductRepository productRepository,
+            PaymentRepository paymentRepository
     ) {
         this.customerOrderRepository = customerOrderRepository;
         this.orderItemRepository = orderItemRepository;
         this.productRepository = productRepository;
+        this.paymentRepository = paymentRepository;
     }
 
     public List<CustomerOrderResponse> findByClientId(Integer clientId) {
@@ -39,6 +44,10 @@ public class CustomerOrderService {
         if (orders.isEmpty()) return List.of();
 
         List<Integer> orderIds = orders.stream().map(CustomerOrder::getIdOrder).toList();
+        Map<Integer, Payment> latestPaymentByOrder = new HashMap<>();
+        for (Payment payment : paymentRepository.findAllByIdOrder_IdOrderInOrderByCreatedAtDesc(orderIds)) {
+            latestPaymentByOrder.putIfAbsent(payment.getIdOrder().getIdOrder(), payment);
+        }
         List<OrderItem> items = orderItemRepository.findAllByOrderIdInOrderByIdOrderItemAsc(orderIds);
         List<Long> productIds = items.stream()
                 .map(OrderItem::getProductId)
@@ -67,18 +76,23 @@ public class CustomerOrderService {
                 ));
 
         return orders.stream()
-                .map(order -> new CustomerOrderResponse(
-                        order.getIdOrder(),
-                        order.getStatus(),
-                        order.getTotalPrice(),
-                        order.getDeliveryCountry(),
-                        order.getDeliveryCity(),
-                        order.getDeliveryStreet(),
-                        order.getDeliveryHouse(),
-                        order.getDeliveryApartment(),
-                        order.getCreatedAt(),
-                        itemsByOrder.getOrDefault(order.getIdOrder(), List.of())
-                ))
+                .map(order -> {
+                    Payment payment = latestPaymentByOrder.get(order.getIdOrder());
+                    return new CustomerOrderResponse(
+                            order.getIdOrder(),
+                            order.getStatus(),
+                            order.getTotalPrice(),
+                            order.getDeliveryCountry(),
+                            order.getDeliveryCity(),
+                            order.getDeliveryStreet(),
+                            order.getDeliveryHouse(),
+                            order.getDeliveryApartment(),
+                            order.getCreatedAt(),
+                            payment == null ? null : payment.getIdPayment(),
+                            payment == null ? null : payment.getStatus(),
+                            itemsByOrder.getOrDefault(order.getIdOrder(), List.of())
+                    );
+                })
                 .toList();
     }
 

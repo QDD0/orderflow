@@ -88,4 +88,8 @@ public class Product {
     protected void onUpdate() {
         updatedAt = OffsetDateTime.now();
     }
+
+    @OneToMany(mappedBy = "idProduct")
+    @JsonIgnore
+    private List<StockReservation> reservations;
 }

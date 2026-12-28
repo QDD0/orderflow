@@ -1,5 +1,6 @@
 package org.example.orderflow.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -9,6 +10,7 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 
 @Data
 @Entity
@@ -55,4 +57,12 @@ public class CustomerOrder {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_client", nullable = false)
     private Client idClient;
+
+    @OneToMany(mappedBy = "idOrder")
+    @JsonIgnore
+    private List<Payment> payment;
+
+    @OneToMany(mappedBy = "idOrder")
+    @JsonIgnore
+    private List<StockReservation> reservations;
 }

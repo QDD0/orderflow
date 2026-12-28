@@ -9,7 +9,6 @@ const mapStatus = ref('')
 const mapStatusType = ref('')
 const orderMessage = ref('')
 const orderMessageType = ref('')
-const selectedPayment = ref('')
 const isGeocoding = ref(false)
 const isSavingAddress = ref(false)
 const locationMethod = ref('')
@@ -208,6 +207,11 @@ async function init() {
 async function placeOrder() {
   if (isSavingAddress.value || (locationMethod.value === 'map' && isGeocoding.value)) return
 
+  if (!items.value.length) {
+    setOrderMessage('Корзина пуста.', 'error')
+    return
+  }
+
   if (!locationMethod.value) {
     setOrderMessage('Выбери способ указания адреса.', 'error')
     return
@@ -230,22 +234,30 @@ async function placeOrder() {
 
   const token = window.localStorage.getItem('token')
   if (!token) {
-    setOrderMessage('Войди в аккаунт, чтобы сохранить адрес доставки.', 'error')
+    setOrderMessage('Войди в аккаунт, чтобы оформить заказ.', 'error')
     return
   }
 
   isSavingAddress.value = true
   try {
-    const response = await fetch('/api/basket', {
+    const response = await fetch('/api/orders', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        ...deliveryAddress,
-        latitude: locationMethod.value === 'map' ? selectedCoords[1] : null,
-        longitude: locationMethod.value === 'map' ? selectedCoords[0] : null,
+        deliveryAddress: {
+          country: deliveryAddress.country,
+          city: deliveryAddress.city,
+          street: deliveryAddress.street,
+          house: deliveryAddress.house,
+          apartment: deliveryAddress.apartment,
+        },
+        items: items.value.map((entry) => ({
+          productId: entry.product.idProduct,
+          quantity: entry.quantity,
+        })),
       }),
     })
 
@@ -255,14 +267,33 @@ async function placeOrder() {
     }
 
     if (!response.ok) {
-      throw new Error(`Не удалось сохранить адрес (HTTP ${response.status})`)
+      const error = await response.json().catch(() => null)
+      throw new Error(error?.detail || `Не удалось создать заказ (HTTP ${response.status})`)
     }
 
-    setOrderMessage('Адрес доставки сохранён в аккаунте. Заказ ещё не создан.', 'success')
+    const order = await response.json()
+    const paymentResponse = await fetch(`/api/payments/orders/${order.orderId}/checkout`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Idempotency-Key': crypto.randomUUID(),
+      },
+    })
+
+    if (paymentResponse.status === 401) {
+      setOrderMessage('Заказ создан, но сессия истекла. Войди в аккаунт, чтобы продолжить оплату.', 'error')
+      return
+    }
+    if (!paymentResponse.ok) {
+      throw new Error('Заказ создан, но платёжная сессия не запустилась. Продолжи оплату из истории покупок.')
+    }
+
+    const payment = await paymentResponse.json()
+    window.location.assign(payment.checkoutUrl)
   } catch (error) {
-    console.error('Ошибка сохранения адреса доставки:', error)
+    console.error('Ошибка оформления заказа:', error)
     setOrderMessage(
-      error instanceof Error ? error.message : 'Не удалось сохранить адрес доставки.',
+      error instanceof Error ? error.message : 'Не удалось оформить заказ.',
       'error',
     )
   } finally {
@@ -489,39 +520,18 @@ onBeforeUnmount(() => {
 
           <h3>Способ оплаты</h3>
 
-          <div class="type-order">
-            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'card' }">
-              <input v-model="selectedPayment" type="radio" name="payment" value="card" />
-              <span>
-                <i class="fa-regular fa-credit-card"></i>
-                Картой
-              </span>
-            </label>
-
-            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'cash' }">
-              <input v-model="selectedPayment" type="radio" name="payment" value="cash" />
-              <span>
-                <i class="fa-solid fa-money-bill-wave"></i>
-                Наличными
-              </span>
-            </label>
-
-            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'usdc' }">
-              <input v-model="selectedPayment" type="radio" name="payment" value="usdc" />
-              <span>
-                <i class="fa-brands fa-bitcoin"></i>
-                USDC
-              </span>
-            </label>
-          </div>
+          <p class="hint">
+            Банковской картой через Stripe. Сумма из заказа спишется в EUR без конвертации; цены
+            на сайте показаны в ₽.
+          </p>
 
           <button
             class="glow-on-hover"
             type="button"
-            :disabled="isSavingAddress || (locationMethod === 'map' && isGeocoding)"
+            :disabled="isSavingAddress || !items.length || (locationMethod === 'map' && isGeocoding)"
             @click="placeOrder"
           >
-            {{ isSavingAddress ? 'Сохраняем адрес...' : 'Оформить' }}
+            {{ isSavingAddress ? 'Оформляем заказ...' : 'Оформить и оплатить' }}
             <i class="fa-solid fa-arrow-right"></i>
           </button>
 
