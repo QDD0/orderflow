@@ -9,6 +9,7 @@ public record PaymentStatusResponse(
         Integer paymentId,
         Integer orderId,
         BigDecimal amount,
+        String currency,
         PaymentStatus status,
         OffsetDateTime updatedAt
 ) {

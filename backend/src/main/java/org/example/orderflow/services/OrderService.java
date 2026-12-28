@@ -41,6 +41,7 @@ public class OrderService {
     private final StockReservationRepository stockReservationRepository;
     private final PaymentRepository paymentRepository;
     private final EntityManager entityManager;
+    private final OutboxEventService outboxEventService;
 
     public OrderService(
             CustomerOrderRepository customerOrderRepository,
@@ -48,7 +49,8 @@ public class OrderService {
             ProductRepository productRepository,
             StockReservationRepository stockReservationRepository,
             PaymentRepository paymentRepository,
-            EntityManager entityManager
+            EntityManager entityManager,
+            OutboxEventService outboxEventService
     ) {
         this.customerOrderRepository = customerOrderRepository;
         this.orderItemRepository = orderItemRepository;
@@ -56,6 +58,7 @@ public class OrderService {
         this.stockReservationRepository = stockReservationRepository;
         this.paymentRepository = paymentRepository;
         this.entityManager = entityManager;
+        this.outboxEventService = outboxEventService;
     }
 
     @Transactional
@@ -129,6 +132,16 @@ public class OrderService {
         }
         order.setTotalPrice(total);
         customerOrderRepository.save(order);
+        outboxEventService.saveEvent(
+                "ORDER",
+                order.getIdOrder().toString(),
+                "ORDER_CREATED",
+                Map.of(
+                        "orderId", order.getIdOrder(),
+                        "clientId", client.getIdClient(),
+                        "totalPrice", total
+                )
+        );
 
         return new CreatedOrderResponse(order.getIdOrder(), total);
     }

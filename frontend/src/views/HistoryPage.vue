@@ -201,7 +201,7 @@ onMounted(loadOrders)
             :disabled="payingOrderId !== null"
             @click="continuePayment(order)"
           >
-            {{ payingOrderId === order.id ? 'Открываем Stripe...' : 'Продолжить оплату в EUR' }}
+            {{ payingOrderId === order.id ? 'Открываем Stripe...' : 'Продолжить оплату' }}
           </button>
         </div>
       </article>

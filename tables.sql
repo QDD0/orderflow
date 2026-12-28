@@ -195,6 +195,7 @@ CREATE TABLE payment
             ON DELETE RESTRICT,
     amount          NUMERIC(12, 2) NOT NULL
         CHECK (amount > 0),
+    currency        VARCHAR(3)     NOT NULL DEFAULT 'eur',
     status          VARCHAR(30)    NOT NULL DEFAULT 'PENDING'
         CHECK (status IN (
                           'PENDING',
@@ -246,20 +247,24 @@ CREATE TABLE stock_reservation
 CREATE TABLE outbox_event
 (
     id_event       UUID PRIMARY KEY      DEFAULT gen_random_uuid(),
-
     aggregate_type VARCHAR(100) NOT NULL,
     aggregate_id   VARCHAR(100) NOT NULL,
-
     event_type     VARCHAR(100) NOT NULL,
-
     payload        JSONB        NOT NULL,
-
+    status         VARCHAR(20)  NOT NULL DEFAULT 'NEW'
+        CHECK (status IN ('NEW', 'PUBLISHED')),
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
     published_at   TIMESTAMPTZ,
-
-    attempts       INTEGER      NOT NULL DEFAULT 0
-        CHECK (attempts >= 0),
-
+    attempts       INTEGER      NOT NULL DEFAULT 0 CHECK (attempts >= 0),
     last_error     TEXT
+);
+
+CREATE INDEX idx_outbox_event_pending
+    ON outbox_event (created_at)
+    WHERE status = 'NEW';
+
+CREATE TABLE processed_kafka_event
+(
+    event_id     UUID PRIMARY KEY,
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

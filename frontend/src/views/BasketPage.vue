@@ -1,7 +1,13 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { basket as basketItems, removeFromBasket, setBasketQuantity } from '@/stores/shop'
+import {
+  basket as basketItems,
+  removeFromBasket,
+  setAuthenticated,
+  setBasketQuantity,
+  switchToGuestBasket,
+} from '@/stores/shop'
 
 const router = useRouter()
 const address = ref('Выбери точку на карте')
@@ -35,6 +41,13 @@ let isMounted = false
 function setOrderMessage(text, type) {
   orderMessage.value = text
   orderMessageType.value = type
+}
+
+function handleExpiredSession(message) {
+  window.localStorage.removeItem('token')
+  setAuthenticated(false)
+  switchToGuestBasket()
+  setOrderMessage(message, 'error')
 }
 
 function selectLocationMethod(method) {
@@ -262,7 +275,7 @@ async function placeOrder() {
     })
 
     if (response.status === 401) {
-      setOrderMessage('Сессия истекла. Войди в аккаунт и попробуй снова.', 'error')
+      handleExpiredSession('Сессия истекла. Войди в аккаунт и попробуй снова.')
       return
     }
 
@@ -281,7 +294,7 @@ async function placeOrder() {
     })
 
     if (paymentResponse.status === 401) {
-      setOrderMessage('Заказ создан, но сессия истекла. Войди в аккаунт, чтобы продолжить оплату.', 'error')
+      handleExpiredSession('Заказ создан, но сессия истекла. Войди в аккаунт и продолжи оплату из истории покупок.')
       return
     }
     if (!paymentResponse.ok) {
@@ -521,8 +534,7 @@ onBeforeUnmount(() => {
           <h3>Способ оплаты</h3>
 
           <p class="hint">
-            Банковской картой через Stripe. Сумма из заказа спишется в EUR без конвертации; цены
-            на сайте показаны в ₽.
+            Банковской картой через Stripe. Сумма спишется в рублях.
           </p>
 
           <button

@@ -57,8 +57,6 @@ public class PaymentService {
     private static final long WEBHOOK_TOLERANCE_SECONDS = 300;
     private static final int CHECKOUT_EXPIRY_MINUTES = 30;
     private static final String STRIPE_CHECKOUT_SESSIONS_URL = "https://api.stripe.com/v1/checkout/sessions";
-    private static final String CURRENCY = "eur";
-
     private final PaymentRepository paymentRepository;
     private final CustomerOrderRepository customerOrderRepository;
     private final StockReservationRepository stockReservationRepository;
@@ -69,6 +67,7 @@ public class PaymentService {
     private final String stripeSecretKey;
     private final String stripeWebhookSecret;
     private final String frontendUrl;
+    private final String currency;
 
     public PaymentService(
             PaymentRepository paymentRepository,
@@ -79,7 +78,8 @@ public class PaymentService {
             EntityManager entityManager,
             @Value("${stripe.secret-key:}") String stripeSecretKey,
             @Value("${stripe.webhook-secret:}") String stripeWebhookSecret,
-            @Value("${app.frontend-url}") String frontendUrl
+            @Value("${app.frontend-url}") String frontendUrl,
+            @Value("${stripe.currency:rub}") String currency
     ) {
         this.paymentRepository = paymentRepository;
         this.customerOrderRepository = customerOrderRepository;
@@ -90,6 +90,10 @@ public class PaymentService {
         this.stripeSecretKey = stripeSecretKey;
         this.stripeWebhookSecret = stripeWebhookSecret;
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
+        this.currency = currency.toLowerCase(java.util.Locale.ROOT);
+        if (!this.currency.matches("[a-z]{3}")) {
+            throw new IllegalArgumentException("Stripe currency must be a 3-letter ISO currency code");
+        }
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
         );
@@ -137,19 +141,33 @@ public class PaymentService {
         boolean startNewAttempt = payment == null;
         if (payment != null) {
             if (payment.getStatus() == PaymentStatus.PENDING && payment.getCheckoutUrl() != null) {
-                return toCheckoutResponse(payment);
+                JsonNode session = retrieveStripeSession(payment);
+                if ("open".equals(session.path("status").asText())) {
+                    if (session.path("expires_at").asLong(0) > now.toEpochSecond()
+                            && currency.equalsIgnoreCase(payment.getCurrency())) {
+                        return toCheckoutResponse(payment);
+                    }
+                    if (session.path("expires_at").asLong(0) > now.toEpochSecond()) {
+                        expireStripeSession(payment);
+                    }
+                    markPaymentFailed(payment);
+                    startNewAttempt = true;
+                } else if ("expired".equals(session.path("status").asText())) {
+                    markPaymentFailed(payment);
+                    startNewAttempt = true;
+                } else {
+                    return toCheckoutResponse(payment);
+                }
             }
-            if (payment.getStatus() == PaymentStatus.PENDING
+            if (!startNewAttempt && payment.getStatus() == PaymentStatus.PENDING
                     && payment.getCreatedAt().plusMinutes(CHECKOUT_EXPIRY_MINUTES).isAfter(now)) {
                 startNewAttempt = false;
-            } else if (payment.getTransactionId() == null
-                    && (payment.getStatus() == PaymentStatus.FAILED
-                    || payment.getCreatedAt().plusMinutes(CHECKOUT_EXPIRY_MINUTES).isBefore(now))) {
-                payment.setStatus(PaymentStatus.FAILED);
-                payment.setUpdatedAt(now);
-                paymentRepository.save(payment);
+            } else if (!startNewAttempt && (payment.getStatus() == PaymentStatus.FAILED
+                    || (payment.getTransactionId() == null
+                    && payment.getCreatedAt().plusMinutes(CHECKOUT_EXPIRY_MINUTES).isBefore(now)))) {
+                markPaymentFailed(payment);
                 startNewAttempt = true;
-            } else {
+            } else if (!startNewAttempt) {
                 throw new ResponseStatusException(CONFLICT, "Для этого заказа уже завершена попытка оплаты");
             }
         }
@@ -158,8 +176,11 @@ public class PaymentService {
             OffsetDateTime reservationExpiry = reservations.stream()
                     .map(StockReservation::getExpiresAt)
                     .min(OffsetDateTime::compareTo)
-                    .orElseThrow(() -> new ResponseStatusException(CONFLICT, "Резерв товаров для заказа отсутствует"));
-            if (!reservationExpiry.isAfter(now.plusMinutes(CHECKOUT_EXPIRY_MINUTES))) {
+                    .orElseThrow(() -> new ResponseStatusException(
+                            CONFLICT,
+                            "Резерв товаров для заказа отсутствует"
+                    ));
+            if (!reservationExpiry.isAfter(now.plusMinutes(CHECKOUT_EXPIRY_MINUTES + 15L))) {
                 throw new ResponseStatusException(CONFLICT, "Резерв товара скоро истечёт; сформируй заказ заново");
             }
 
@@ -175,6 +196,7 @@ public class PaymentService {
             payment = new Payment();
             payment.setIdOrder(order);
             payment.setAmount(order.getTotalPrice());
+            payment.setCurrency(currency);
             payment.setStatus(PaymentStatus.PENDING);
             payment.setPaymentMethod(PayMethod.CARD);
             payment.setIdempotencyKey(idempotencyKey);
@@ -190,7 +212,7 @@ public class PaymentService {
             throw new ResponseStatusException(BAD_REQUEST, "Сумма платежа имеет недопустимый формат", exception);
         }
 
-        OffsetDateTime expiresAt = payment.getCreatedAt().plusMinutes(CHECKOUT_EXPIRY_MINUTES);
+        OffsetDateTime expiresAt = OffsetDateTime.now().plusMinutes(CHECKOUT_EXPIRY_MINUTES + 15L);
         LinkedMultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("mode", "payment");
         form.add("success_url", frontendUrl + "/payment/return?status=success&payment_id="
@@ -201,7 +223,7 @@ public class PaymentService {
         form.add("expires_at", String.valueOf(expiresAt.toEpochSecond()));
         form.add("metadata[payment_id]", String.valueOf(payment.getIdPayment()));
         form.add("metadata[order_id]", String.valueOf(orderId));
-        form.add("line_items[0][price_data][currency]", CURRENCY);
+        form.add("line_items[0][price_data][currency]", payment.getCurrency());
         form.add("line_items[0][price_data][unit_amount]", String.valueOf(amountInMinorUnits));
         form.add("line_items[0][price_data][product_data][name]", "Заказ №" + orderId);
         form.add("line_items[0][quantity]", "1");
@@ -240,17 +262,85 @@ public class PaymentService {
         }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public PaymentStatusResponse getPaymentStatus(Integer paymentId, Integer clientId) {
         Payment payment = paymentRepository.findByIdPaymentAndIdOrder_IdClient_IdClient(paymentId, clientId)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Платёж не найден"));
+        if (payment.getStatus() == PaymentStatus.PENDING && StringUtils.hasText(payment.getTransactionId())) {
+            Integer orderId = payment.getIdOrder().getIdOrder();
+            CustomerOrder order = customerOrderRepository.findByIdOrderAndClientIdForUpdate(orderId, clientId)
+                    .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Заказ не найден"));
+            entityManager.refresh(order);
+            payment = paymentRepository.findByIdForUpdate(paymentId)
+                    .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Платёж не найден"));
+            entityManager.refresh(payment);
+
+            if (payment.getStatus() == PaymentStatus.PENDING && StringUtils.hasText(payment.getTransactionId())) {
+                reconcileStripeSession(payment);
+            }
+        }
         return new PaymentStatusResponse(
                 payment.getIdPayment(),
                 payment.getIdOrder().getIdOrder(),
                 payment.getAmount(),
+                payment.getCurrency(),
                 payment.getStatus(),
                 payment.getUpdatedAt()
         );
+    }
+
+    private void reconcileStripeSession(Payment payment) {
+        if (!StringUtils.hasText(stripeSecretKey)) {
+            return;
+        }
+
+        JsonNode session = retrieveStripeSession(payment);
+
+        if (!payment.getTransactionId().equals(session.path("id").asText())) {
+            throw new ResponseStatusException(BAD_REQUEST, "Stripe вернул другую платёжную сессию");
+        }
+        if ("paid".equals(session.path("payment_status").asText())) {
+            validateSuccessfulSession(session, payment);
+            completePayment(payment);
+        } else if ("expired".equals(session.path("status").asText())) {
+            markPaymentFailed(payment);
+        }
+    }
+
+    private JsonNode retrieveStripeSession(Payment payment) {
+        try {
+            JsonNode session = restClient.get()
+                    .uri(STRIPE_CHECKOUT_SESSIONS_URL + "/" + payment.getTransactionId())
+                    .header(HttpHeaders.AUTHORIZATION, "Basic " + Base64.getEncoder().encodeToString(
+                            (stripeSecretKey + ":").getBytes(StandardCharsets.UTF_8)))
+                    .retrieve()
+                    .body(JsonNode.class);
+            if (session == null) {
+                throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Stripe вернул пустой статус платежа");
+            }
+            return session;
+        } catch (RestClientException exception) {
+            logger.warn("Could not retrieve Stripe checkout session for payment {}", payment.getIdPayment(),
+                    exception);
+            throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Не удалось проверить статус оплаты в Stripe",
+                    exception);
+        }
+    }
+
+    private void expireStripeSession(Payment payment) {
+        try {
+            restClient.post()
+                    .uri(STRIPE_CHECKOUT_SESSIONS_URL + "/" + payment.getTransactionId() + "/expire")
+                    .header(HttpHeaders.AUTHORIZATION, "Basic " + Base64.getEncoder().encodeToString(
+                            (stripeSecretKey + ":").getBytes(StandardCharsets.UTF_8)))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException exception) {
+            logger.warn("Could not expire outdated Stripe checkout session for payment {}", payment.getIdPayment(),
+                    exception);
+            throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Не удалось закрыть старую сессию оплаты",
+                    exception);
+        }
     }
 
     @Transactional
@@ -315,14 +405,14 @@ public class PaymentService {
             completePayment(payment);
         } else if ("checkout.session.expired".equals(eventType)
                 || "checkout.session.async_payment_failed".equals(eventType)) {
-            failPayment(payment);
+            markPaymentFailed(payment);
         }
     }
 
     private void validateSuccessfulSession(JsonNode session, Payment payment) {
         long expectedAmount = payment.getAmount().movePointRight(2).longValueExact();
         if (session.path("amount_total").asLong(-1) != expectedAmount
-                || !CURRENCY.equalsIgnoreCase(session.path("currency").asText())) {
+                || !payment.getCurrency().equalsIgnoreCase(session.path("currency").asText())) {
             throw new ResponseStatusException(BAD_REQUEST, "Сумма или валюта webhook не совпадает с заказом");
         }
     }
@@ -375,38 +465,13 @@ public class PaymentService {
         customerOrderRepository.save(order);
     }
 
-    private void failPayment(Payment payment) {
+    private void markPaymentFailed(Payment payment) {
         if (payment.getStatus() != PaymentStatus.PENDING) {
             return;
         }
-        CustomerOrder order = customerOrderRepository.findById(payment.getIdOrder().getIdOrder())
-                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Заказ не найден"));
-        List<StockReservation> reservations =
-                stockReservationRepository.findAllByIdOrder_IdOrderAndResStatus(
-                        order.getIdOrder(),
-                        ResStatus.RESERVED
-                );
-        List<StockReservation> orderedReservations = new ArrayList<>(reservations);
-        orderedReservations.sort((left, right) ->
-                left.getIdProduct().getIdProduct().compareTo(right.getIdProduct().getIdProduct()));
-        for (StockReservation reservation : orderedReservations) {
-            Product product = productRepository.findByIdForUpdate(reservation.getIdProduct().getIdProduct())
-                    .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Товар заказа не найден"));
-            if (product.getCountReserved() < reservation.getQuantity()) {
-                throw new ResponseStatusException(CONFLICT, "Остаток товара не совпадает с резервом");
-            }
-            product.setCountReserved(product.getCountReserved() - reservation.getQuantity());
-            productRepository.save(product);
-            reservation.setResStatus(ResStatus.RELEASED);
-            stockReservationRepository.save(reservation);
-        }
-
         payment.setStatus(PaymentStatus.FAILED);
         payment.setUpdatedAt(OffsetDateTime.now());
-        order.setStatus(Status.CANCELLED);
-        order.setUpdatedAt(OffsetDateTime.now());
         paymentRepository.save(payment);
-        customerOrderRepository.save(order);
     }
 
     private boolean isValidSignature(String payload, String signatureHeader) {

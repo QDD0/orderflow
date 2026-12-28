@@ -24,6 +24,10 @@ public class Payment {
     @Column(name = "amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
+    @NotNull
+    @Column(name = "currency", nullable = false, length = 3)
+    private String currency;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 30)
     private PaymentStatus status = PaymentStatus.PENDING;

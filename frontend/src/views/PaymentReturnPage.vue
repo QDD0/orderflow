@@ -86,13 +86,13 @@ onBeforeUnmount(() => {
       <h1 v-else-if="status === 'CANCELLED'">Оплата отменена</h1>
       <h1 v-else-if="status === 'INVALID'">Не удалось найти платёж</h1>
       <h1 v-else>Проверяем оплату</h1>
-      <p v-if="status === 'SUCCESS'">Заказ подтверждён. Списание выполнено в EUR.</p>
+      <p v-if="status === 'SUCCESS'">Оплата получена, заказ подтверждён.</p>
       <p v-else-if="status === 'FAILED'">Заказ отменён. Остатки товаров освобождены.</p>
       <p v-else-if="status === 'CANCELLED'">
         Платёж не подтверждён. Незавершённый заказ можно открыть в истории покупок.
       </p>
       <p v-else-if="status === 'PENDING'">
-        Stripe сообщил о возврате. Ждём серверного подтверждения платежа.
+        Проверяем статус платежа у Stripe. Обычно подтверждение занимает несколько секунд.
       </p>
       <p v-if="error" class="payment-return__error" role="alert">{{ error }}</p>
       <nav>
