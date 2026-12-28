@@ -103,6 +103,15 @@ CREATE TABLE review
     UNIQUE (id_client, id_product)
 );
 
+CREATE TABLE review_photo
+(
+    id_review_photo SERIAL PRIMARY KEY,
+    id_review       INTEGER NOT NULL
+        REFERENCES review (id_review)
+            ON DELETE CASCADE,
+    photo_key       TEXT    NOT NULL
+);
+
 
 -- 7. DELIVERY ADDRESSES
 CREATE TABLE delivery_address
@@ -121,6 +130,8 @@ CREATE TABLE delivery_address
     house         VARCHAR(30)  NOT NULL,
     apartment     VARCHAR(30),
     postal_code   VARCHAR(20),
+    latitude      DOUBLE PRECISION,
+    longitude     DOUBLE PRECISION,
 
     is_default    BOOLEAN      NOT NULL DEFAULT FALSE
 );
@@ -184,6 +195,7 @@ CREATE TABLE payment
             ON DELETE RESTRICT,
     amount          NUMERIC(12, 2) NOT NULL
         CHECK (amount > 0),
+    currency        VARCHAR(3)     NOT NULL DEFAULT 'eur',
     status          VARCHAR(30)    NOT NULL DEFAULT 'PENDING'
         CHECK (status IN (
                           'PENDING',
@@ -199,6 +211,7 @@ CREATE TABLE payment
             )),
     transaction_id  VARCHAR(255) UNIQUE,
     idempotency_key VARCHAR(255)   NOT NULL UNIQUE,
+    checkout_url    VARCHAR(2048),
     updated_at      TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at      TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -234,20 +247,24 @@ CREATE TABLE stock_reservation
 CREATE TABLE outbox_event
 (
     id_event       UUID PRIMARY KEY      DEFAULT gen_random_uuid(),
-
     aggregate_type VARCHAR(100) NOT NULL,
     aggregate_id   VARCHAR(100) NOT NULL,
-
     event_type     VARCHAR(100) NOT NULL,
-
     payload        JSONB        NOT NULL,
-
+    status         VARCHAR(20)  NOT NULL DEFAULT 'NEW'
+        CHECK (status IN ('NEW', 'PUBLISHED')),
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
     published_at   TIMESTAMPTZ,
-
-    attempts       INTEGER      NOT NULL DEFAULT 0
-        CHECK (attempts >= 0),
-
+    attempts       INTEGER      NOT NULL DEFAULT 0 CHECK (attempts >= 0),
     last_error     TEXT
+);
+
+CREATE INDEX idx_outbox_event_pending
+    ON outbox_event (created_at)
+    WHERE status = 'NEW';
+
+CREATE TABLE processed_kafka_event
+(
+    event_id     UUID PRIMARY KEY,
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

@@ -50,15 +50,22 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/create/**").hasRole("ADMIN")
+                        .requestMatchers("/create/**", "/personal/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/review/**").hasRole("ADMIN")
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/auth/login", "/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/payments/webhook").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/review/has-reviewed").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/history").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET,
                                 "/soon",
                                 "/catalog/**",
                                 "/category/**",
                                 "/brand/**",
-                                "/files/view").permitAll()
+                                "/files/view",
+                                "/review",
+                                "/review/**"
+                        ).permitAll()
                         .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
                 .oauth2Login(oauth2 -> oauth2

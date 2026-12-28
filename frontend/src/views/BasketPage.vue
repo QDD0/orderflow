@@ -1,7 +1,13 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { basket as basketItems, removeFromBasket, setBasketQuantity } from '@/stores/shop'
+import {
+  basket as basketItems,
+  removeFromBasket,
+  setAuthenticated,
+  setBasketQuantity,
+  switchToGuestBasket,
+} from '@/stores/shop'
 
 const router = useRouter()
 const address = ref('Выбери точку на карте')
@@ -9,15 +15,24 @@ const mapStatus = ref('')
 const mapStatusType = ref('')
 const orderMessage = ref('')
 const orderMessageType = ref('')
-const selectedPayment = ref('')
 const isGeocoding = ref(false)
+const isSavingAddress = ref(false)
+const locationMethod = ref('')
+const deliveryAddress = reactive({
+  country: '',
+  city: '',
+  street: '',
+  house: '',
+  apartment: '',
+  postalCode: '',
+})
 const items = basketItems
 const itemCount = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0))
 const productsTotal = computed(() =>
   items.value.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0),
 )
 let selectedCoords = null
-let selectedAddress = ''
+const selectedAddress = ref('')
 let geocodeRequestId = 0
 let mapInstance = null
 let marker = null
@@ -28,9 +43,62 @@ function setOrderMessage(text, type) {
   orderMessageType.value = type
 }
 
+function handleExpiredSession(message) {
+  window.localStorage.removeItem('token')
+  setAuthenticated(false)
+  switchToGuestBasket()
+  setOrderMessage(message, 'error')
+}
+
+function selectLocationMethod(method) {
+  locationMethod.value = method
+  setOrderMessage('', '')
+
+  if (method === 'manual') {
+    if (isGeocoding.value) {
+      geocodeRequestId++
+      isGeocoding.value = false
+      selectedCoords = null
+      selectedAddress.value = ''
+    }
+    return
+  }
+
+  nextTick(() => mapInstance?.resize())
+}
+
+function getContextName(context, key) {
+  const value = context[key]
+  return typeof value === 'string' ? value : value?.name || ''
+}
+
+function parseStreetAndHouse(addressParts, properties) {
+  const contextAddress = properties.context?.address || {}
+  const street =
+    getContextName(properties.context || {}, 'street') ||
+    contextAddress.street_name ||
+    properties.street ||
+    ''
+  const house = contextAddress.address_number || properties.address_number || ''
+
+  if (street && house) return { street, house }
+
+  for (const part of addressParts.slice().reverse()) {
+    const match = part.match(/^(.+?)\s+(\d+[0-9A-Za-zА-Яа-я/-]*)$/)
+    if (match) {
+      return {
+        street: street || match[1],
+        house: house || match[2],
+      }
+    }
+  }
+
+  return { street, house }
+}
+
 async function updateAddress(coords) {
   selectedCoords = coords
-  selectedAddress = ''
+  selectedAddress.value = ''
 
   const requestId = ++geocodeRequestId
 
@@ -57,12 +125,15 @@ async function updateAddress(coords) {
     const result = await response.json()
     if (requestId !== geocodeRequestId) return
 
-    const properties = result.features?.[0]?.properties
-    selectedAddress =
+    const feature =
+      result.features?.find((item) => item.properties?.feature_type === 'address') ||
+      result.features?.[0]
+    const properties = feature?.properties
+    selectedAddress.value =
       properties?.full_address ||
       [properties?.name, properties?.place_formatted].filter(Boolean).join(', ')
 
-    if (!selectedAddress) {
+    if (!selectedAddress.value) {
       address.value = 'Адрес не найден'
       mapStatus.value = 'Попробуй выбрать другую точку на карте.'
       mapStatusType.value = 'error'
@@ -70,7 +141,22 @@ async function updateAddress(coords) {
       return
     }
 
-    address.value = selectedAddress
+    const context = properties.context || {}
+    const addressParts = selectedAddress.value.split(',').map((part) => part.trim())
+    const parsedAddress = parseStreetAndHouse(addressParts, properties)
+    const postalCode =
+      getContextName(context, 'postcode') || addressParts.find((part) => /^\d{5,6}$/.test(part))
+
+    deliveryAddress.country = getContextName(context, 'country') || addressParts[0] || ''
+    deliveryAddress.city =
+      getContextName(context, 'place') ||
+      getContextName(context, 'locality') ||
+      addressParts[1] ||
+      getContextName(context, 'district')
+    deliveryAddress.street = parsedAddress.street
+    deliveryAddress.house = parsedAddress.house
+    deliveryAddress.postalCode = postalCode || ''
+    address.value = selectedAddress.value
     mapStatus.value = 'Адрес определён'
     mapStatusType.value = 'success'
   } catch (error) {
@@ -131,37 +217,101 @@ async function init() {
   })
 }
 
-function placeOrder() {
-  if (isGeocoding.value) return
+async function placeOrder() {
+  if (isSavingAddress.value || (locationMethod.value === 'map' && isGeocoding.value)) return
 
-  if (!selectedCoords || !selectedAddress) {
-    setOrderMessage('Сначала укажи адрес доставки на карте.', 'error')
+  if (!items.value.length) {
+    setOrderMessage('Корзина пуста.', 'error')
     return
   }
 
-  if (!selectedPayment.value) {
-    setOrderMessage('Выбери один способ оплаты.', 'error')
+  if (!locationMethod.value) {
+    setOrderMessage('Выбери способ указания адреса.', 'error')
     return
   }
 
-  const [longitude, latitude] = selectedCoords
-  const paymentLabels = {
-    card: 'Картой',
-    cash: 'Наличными',
-    usdc: 'USDC',
+  if (
+    !deliveryAddress.country.trim() ||
+    !deliveryAddress.city.trim() ||
+    !deliveryAddress.street.trim() ||
+    !deliveryAddress.house.trim()
+  ) {
+    setOrderMessage('Заполни страну, город, улицу и дом.', 'error')
+    return
   }
-  setOrderMessage(
-    'Проверки пройдены! Адрес: ' +
-      selectedAddress +
-      '. Оплата: ' +
-      paymentLabels[selectedPayment.value] +
-      '. Координаты: ' +
-      latitude.toFixed(6) +
-      ', ' +
-      longitude.toFixed(6) +
-      '. Для создания заказа подключи отправку данных на сервер.',
-    'success',
-  )
+
+  if (locationMethod.value === 'map' && (!selectedAddress.value || !selectedCoords)) {
+    setOrderMessage('Сначала выбери точку на карте.', 'error')
+    return
+  }
+
+  const token = window.localStorage.getItem('token')
+  if (!token) {
+    setOrderMessage('Войди в аккаунт, чтобы оформить заказ.', 'error')
+    return
+  }
+
+  isSavingAddress.value = true
+  try {
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        deliveryAddress: {
+          country: deliveryAddress.country,
+          city: deliveryAddress.city,
+          street: deliveryAddress.street,
+          house: deliveryAddress.house,
+          apartment: deliveryAddress.apartment,
+        },
+        items: items.value.map((entry) => ({
+          productId: entry.product.idProduct,
+          quantity: entry.quantity,
+        })),
+      }),
+    })
+
+    if (response.status === 401) {
+      handleExpiredSession('Сессия истекла. Войди в аккаунт и попробуй снова.')
+      return
+    }
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => null)
+      throw new Error(error?.detail || `Не удалось создать заказ (HTTP ${response.status})`)
+    }
+
+    const order = await response.json()
+    const paymentResponse = await fetch(`/api/payments/orders/${order.orderId}/checkout`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Idempotency-Key': crypto.randomUUID(),
+      },
+    })
+
+    if (paymentResponse.status === 401) {
+      handleExpiredSession('Заказ создан, но сессия истекла. Войди в аккаунт и продолжи оплату из истории покупок.')
+      return
+    }
+    if (!paymentResponse.ok) {
+      throw new Error('Заказ создан, но платёжная сессия не запустилась. Продолжи оплату из истории покупок.')
+    }
+
+    const payment = await paymentResponse.json()
+    window.location.assign(payment.checkoutUrl)
+  } catch (error) {
+    console.error('Ошибка оформления заказа:', error)
+    setOrderMessage(
+      error instanceof Error ? error.message : 'Не удалось оформить заказ.',
+      'error',
+    )
+  } finally {
+    isSavingAddress.value = false
+  }
 }
 
 function goBack() {
@@ -275,50 +425,125 @@ onBeforeUnmount(() => {
           <div class="separator"></div>
 
           <h3>Адрес доставки</h3>
-          <p class="hint">Нажми на карту или передвинь метку, чтобы указать адрес.</p>
+          <div class="location-method" aria-label="Способ указания адреса">
+            <button
+              type="button"
+              :class="{ selected: locationMethod === 'manual' }"
+              :aria-pressed="locationMethod === 'manual'"
+              @click="selectLocationMethod('manual')"
+            >
+              Ввести вручную
+            </button>
+            <button
+              type="button"
+              :class="{ selected: locationMethod === 'map' }"
+              :aria-pressed="locationMethod === 'map'"
+              @click="selectLocationMethod('map')"
+            >
+              Выбрать на карте
+            </button>
+          </div>
 
-          <div id="map"></div>
+          <p v-if="!locationMethod" class="hint">
+            Выбери способ указания адреса: введи его вручную или отметь точку на карте.
+          </p>
 
-          <div class="address-panel">
-            <i class="fa-solid fa-location-dot"></i>
-            <div class="address-content">
-              <strong>Адрес</strong>
-              <span aria-live="polite">{{ address }}</span>
+          <div class="location-panel">
+            <p v-show="locationMethod === 'map'" class="hint">
+              Нажми на карту или передвинь метку, чтобы указать адрес.
+            </p>
+            <div v-show="locationMethod === 'map'" id="map"></div>
+
+            <div v-show="locationMethod === 'map'" class="address-panel">
+              <i class="fa-solid fa-location-dot"></i>
+              <div class="address-content">
+                <strong>Выбранный адрес</strong>
+                <span aria-live="polite">{{ address }}</span>
+              </div>
+            </div>
+
+            <p
+              v-show="locationMethod === 'map'"
+              class="map-status"
+              :class="mapStatusType"
+              aria-live="polite"
+            >
+              {{ mapStatus }}
+            </p>
+            <p v-if="locationMethod === 'map' && selectedAddress" class="hint">
+              Проверь распознанные поля и дополни те, которые не удалось определить.
+            </p>
+            <div v-if="locationMethod === 'map' && selectedAddress" class="delivery-address-fields">
+              <label>
+                Страна *
+                <input v-model.trim="deliveryAddress.country" maxlength="100" required />
+              </label>
+              <label>
+                Город *
+                <input v-model.trim="deliveryAddress.city" maxlength="100" required />
+              </label>
+              <label>
+                Улица *
+                <input v-model.trim="deliveryAddress.street" maxlength="255" required />
+              </label>
+              <label>
+                Дом *
+                <input v-model.trim="deliveryAddress.house" maxlength="30" required />
+              </label>
+              <label>
+                Квартира
+                <input v-model.trim="deliveryAddress.apartment" maxlength="30" />
+              </label>
+              <label>
+                Почтовый индекс
+                <input v-model.trim="deliveryAddress.postalCode" maxlength="20" />
+              </label>
             </div>
           </div>
 
-          <p class="map-status" :class="mapStatusType" aria-live="polite">{{ mapStatus }}</p>
+          <div v-if="locationMethod === 'manual'" class="location-panel">
+            <p class="hint">Введи адрес доставки вручную. Поля со звёздочкой обязательны.</p>
+            <div class="delivery-address-fields">
+              <label>
+                Страна *
+                <input v-model.trim="deliveryAddress.country" maxlength="100" required />
+              </label>
+              <label>
+                Город *
+                <input v-model.trim="deliveryAddress.city" maxlength="100" required />
+              </label>
+              <label>
+                Улица *
+                <input v-model.trim="deliveryAddress.street" maxlength="255" required />
+              </label>
+              <label>
+                Дом *
+                <input v-model.trim="deliveryAddress.house" maxlength="30" required />
+              </label>
+              <label>
+                Квартира
+                <input v-model.trim="deliveryAddress.apartment" maxlength="30" />
+              </label>
+              <label>
+                Почтовый индекс
+                <input v-model.trim="deliveryAddress.postalCode" maxlength="20" />
+              </label>
+            </div>
+          </div>
 
           <h3>Способ оплаты</h3>
 
-          <div class="type-order">
-            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'card' }">
-              <input v-model="selectedPayment" type="radio" name="payment" value="card" />
-              <span>
-                <i class="fa-regular fa-credit-card"></i>
-                Картой
-              </span>
-            </label>
+          <p class="hint">
+            Банковской картой через Stripe. Сумма спишется в рублях.
+          </p>
 
-            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'cash' }">
-              <input v-model="selectedPayment" type="radio" name="payment" value="cash" />
-              <span>
-                <i class="fa-solid fa-money-bill-wave"></i>
-                Наличными
-              </span>
-            </label>
-
-            <label class="btn-checkbox" :class="{ selected: selectedPayment === 'usdc' }">
-              <input v-model="selectedPayment" type="radio" name="payment" value="usdc" />
-              <span>
-                <i class="fa-brands fa-bitcoin"></i>
-                USDC
-              </span>
-            </label>
-          </div>
-
-          <button class="glow-on-hover" type="button" :disabled="isGeocoding" @click="placeOrder">
-            Оформить заказ
+          <button
+            class="glow-on-hover"
+            type="button"
+            :disabled="isSavingAddress || !items.length || (locationMethod === 'map' && isGeocoding)"
+            @click="placeOrder"
+          >
+            {{ isSavingAddress ? 'Оформляем заказ...' : 'Оформить и оплатить' }}
             <i class="fa-solid fa-arrow-right"></i>
           </button>
 
