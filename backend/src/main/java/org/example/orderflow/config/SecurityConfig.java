@@ -59,8 +59,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/history").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET,
                                 "/soon",
+                                "/catalog",
                                 "/catalog/**",
+                                "/category",
                                 "/category/**",
+                                "/brand",
                                 "/brand/**",
                                 "/files/view",
                                 "/review",
