@@ -78,4 +78,4 @@ npm run dev
 После запуска frontend будет доступен по адресу http://localhost:5173.
 
 ## Результат
-https://github.com/user-attachments/assets/b666ca81-5ad1-49d9-b78e-0ce147dc741e
+<video src="https://github.com/user-attachments/assets/b666ca81-5ad1-49d9-b78e-0ce147dc741e" width="600" controls></video>
