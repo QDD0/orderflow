@@ -1,0 +1,13 @@
+#,id_address,id_client,delivery_type,country,city,street,house,apartment,postal_code,is_default,latitude,longitude
+1,1,1,COURIER,Lithuania,Vilnius,Gedimino Avenue,10,5,01103,true,,
+2,2,2,COURIER,Lithuania,Kaunas,Laisves Avenue,25,12,44240,true,,
+3,3,3,PICKUP_POINT,Lithuania,Klaipeda,Taikos Avenue,50,,91184,true,,
+4,4,4,COURIER,Lithuania,Vilnius,Konstitucijos Avenue,15,8,09308,true,,
+5,5,5,COURIER,Lithuania,Siauliai,Vilniaus Street,20,3,76280,true,,
+6,6,6,PICKUP_POINT,Lithuania,Panevezys,Respublikos Street,12,,35174,true,,
+7,7,7,COURIER,Lithuania,Vilnius,Antakalnio Street,30,14,10312,true,,
+8,8,8,COURIER,Lithuania,Kaunas,Vytauto Avenue,18,6,44355,true,,
+9,9,9,PICKUP_POINT,Lithuania,Klaipeda,H. Manto Street,40,,92236,true,,
+10,10,10,COURIER,Lithuania,Vilnius,Pilies Street,5,2,01123,true,,
+11,11,11,HOME,Россия,Москва,улица Большая Молчановка,21,21,119019,false,55.75256229260208,37.59118966705611
+12,12,11,HOME,Россия,Москва,Гоголевский бульвар,10с5,3,119019,false,55.74662461884188,37.600656047485984

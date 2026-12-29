@@ -1,0 +1,19 @@
+#,id_order_item,id_order,id_product,product_name,product_sku,quantity,price,subtotal
+1,1,1,1,iPhone 15,APL-IP15-128,1,799.99,799.99
+2,2,2,2,Samsung Galaxy S24,SAM-S24-256,1,749.99,749.99
+3,3,3,3,Sony WH-1000XM5,SONY-WH1000XM5,1,299.99,299.99
+4,4,4,4,Xiaomi Redmi Note 13,XIA-RN13-256,1,229.99,229.99
+5,5,5,5,Logitech MX Master 3S,LOG-MX3S,1,99.99,99.99
+6,6,6,6,ASUS TUF Gaming A15,ASUS-TUF-A15,1,1299.99,1299.99
+7,7,7,7,Lenovo IdeaPad 5,LEN-IP5-16,1,699.99,699.99
+8,8,8,8,HP 24 Monitor,HP-MON-24,1,159.99,159.99
+9,9,9,9,JBL Flip 6,JBL-FLIP6,1,119.99,119.99
+10,10,10,10,Dell XPS 15,DELL-XPS15,1,1899.99,1899.99
+11,11,11,20,"Sony INZONE M9 27"" 4K Gaming Monitor",SNY-M9-27-4K,1,15499.00,15499.00
+12,12,11,39,Робот-пылесос Xiaomi Robot Vacuum X20+ белый,XIO-00-LK,1,38999.00,38999.00
+13,13,11,43,"Смарт-часы Samsung Galaxy Watch8 40mm LTE, графитовый",SM-R9XX,1,20999.00,20999.00
+14,14,12,43,"Смарт-часы Samsung Galaxy Watch8 40mm LTE, графитовый",SM-R9XX,1,20999.00,20999.00
+15,15,13,26,Смартфон HONOR 600 12/256GB Gold,5109CHAW,1,59990.00,59990.00
+16,16,14,3,Sony WH-1000XM5,SONY-WH1000XM5,1,25000.00,25000.00
+17,17,14,47,Клавиатура проводная + беспроводная AULA F75 цвет белый,AULA-F75-WH,1,3999.00,3999.00
+18,18,20,42,Смарт-часы Xiaomi Watch S4 41мм Milanese Strap (золото заката),LK1-JM,1,14590.00,14590.00

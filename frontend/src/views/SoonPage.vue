@@ -64,26 +64,15 @@ const particles = Array.from({ length: 120 }, (_, index) => {
   width: 100%;
   min-height: 100vh;
   overflow: hidden;
-  color-scheme: dark;
-  --bg: #050505;
-  --text: #ffffff;
-  --particle: rgba(255, 255, 255, 0.7);
-  --glow: rgba(255, 255, 255, 0.5);
-  --particle-dot: #ffffff;
+  color-scheme: light;
+  --bg: #f8f8f8;
+  --text: #111111;
+  --particle: rgba(0, 0, 0, 0.65);
+  --glow: rgba(0, 0, 0, 0.25);
+  --particle-dot: #111111;
   background: var(--bg);
   font-family: monospace, sans-serif;
   transition: background 0.6s ease;
-}
-
-@media (prefers-color-scheme: light) {
-  .soon-page {
-    color-scheme: light;
-    --bg: #f8f8f8;
-    --text: #111111;
-    --particle: rgba(0, 0, 0, 0.65);
-    --glow: rgba(0, 0, 0, 0.25);
-    --particle-dot: #111111;
-  }
 }
 
 .txt-content {

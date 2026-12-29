@@ -1,0 +1,14 @@
+#,id_category,name_category,description_category,parent_category_id
+1,13,Стиральные машины,"Стиральная машина — бытовой прибор для автоматической стирки белья. Загружает воду, нагревает её до заданной температуры, выполняет стирку с моющим средством и отжимает бельё.",
+2,11,Холодильники,"Холодильник — бытовой прибор для хранения и охлаждения продуктов. Поддерживает заданную температуру в холодильной и морозильной камерах, может иметь систему No Frost, зону свежести и дисплей управления.",
+3,7,Мониторы,Computer monitors and displays,1
+4,2,Смартфоны,Mobile phones and smartphones,1
+5,8,Смартчасы,Wearable smart devices,1
+6,9,Клавиатуры,Computer keyboards,5
+7,4,Аудио,Audio equipment and headphones,1
+8,10,Мышки,Computer mice and pointing devices,5
+9,3,Ноутбуки,Portable computers and notebooks,1
+10,6,Компьютеры,Gaming equipment and peripherals,1
+11,1,Электроника,Electronic devices and accessories,
+12,5,Аксессуары,Computer and mobile accessories,1
+13,14,Пылесосы,"Пылесос — бытовой прибор для сухой и/или влажной уборки: собирает пыль, мелкий мусор и шерсть с полов, ковров и мягкой мебели. Бывают обычные (с мешком или контейнером), вертикальные, роботы-пылесосы и моющие модели",

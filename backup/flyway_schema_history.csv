@@ -1,0 +1,4 @@
+#,installed_rank,version,description,type,script,checksum,installed_by,installed_on,execution_time,success
+1,1,1,<< Flyway Baseline >>,BASELINE,<< Flyway Baseline >>,,postgres,2026-12-28 19:42:31.186879,0,true
+2,2,2,outbox and processed kafka events,SQL,V2__outbox_and_processed_kafka_events.sql,-1453669935,postgres,2026-12-28 20:21:44.022823,153,true
+3,3,3,payment currency,SQL,V3__payment_currency.sql,717226468,postgres,2026-12-28 20:40:44.106896,85,true

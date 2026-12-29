@@ -13,20 +13,12 @@ const VANTA_THEMES = {
     birdSize: 1,
     wingSpan: 18,
   },
-  dark: {
-    backgroundColor: 0x050505,
-    color1: 0xa000ff,
-    color2: 0xe000ff,
-    birdSize: 0.9,
-    wingSpan: 12,
-  },
 }
 
-const themeQuery = window.matchMedia('(prefers-color-scheme: dark)')
 let vantaEffect = null
 const credentials = ref({ email: '', password: '' })
 
-function startVanta(isDark) {
+function startVanta() {
   vantaEffect?.destroy()
   vantaEffect = null
   if (typeof window.VANTA === 'undefined') return
@@ -45,11 +37,9 @@ function startVanta(isDark) {
     separation: 100,
     alignment: 33,
     cohesion: 80,
-    ...(isDark ? VANTA_THEMES.dark : VANTA_THEMES.light),
+    ...VANTA_THEMES.light,
   })
 }
-
-const onThemeChange = (e) => startVanta(e.matches)
 
 const error = ref('')
 const loading = ref(false)
@@ -97,17 +87,10 @@ onMounted(() => {
   if (new URLSearchParams(window.location.search).has('googleError')) {
     error.value = 'Не удалось войти через Google. Попробуйте ещё раз.'
   }
-  startVanta(themeQuery.matches)
-  if (themeQuery.addEventListener) {
-    themeQuery.addEventListener('change', onThemeChange)
-  } else {
-    themeQuery.addListener(onThemeChange)
-  }
+  startVanta()
 })
 
 onUnmounted(() => {
-  themeQuery.removeEventListener?.('change', onThemeChange)
-  themeQuery.removeListener?.(onThemeChange)
   vantaEffect?.destroy()
   vantaEffect = null
 })
