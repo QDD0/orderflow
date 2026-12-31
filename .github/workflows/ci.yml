@@ -13,6 +13,42 @@ jobs:
     name: Backend Build & Tests
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: orderflow_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d orderflow_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/orderflow_test
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+
+      JWT_SECRET: test-secret-key-for-orderflow-ci-at-least-32-bytes
+      JWT_EXPIRATION_MS: 86400000
+
+      B2_ACCESS_KEY_ID: test-access-key
+      B2_APPLICATION_KEY: test-application-key
+
+      GOOGLE_CLIENT_ID: test-client-id
+      GOOGLE_CLIENT_SECRET: test-client-secret
+
+      GOOGLE_REDIRECT_URI: http://localhost:8080/login/oauth2/code/google
+      FRONTEND_URL: http://localhost:5173
+
+      STRIPE_SECRET_KEY: test-stripe-key
+      STRIPE_WEBHOOK_SECRET: test-webhook-secret
+      STRIPE_CURRENCY: rub
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,6 +65,7 @@ jobs:
 
       - name: Build and test backend
         run: ./mvnw -B -pl backend -am verify
+
 
   frontend:
     name: Frontend Build
